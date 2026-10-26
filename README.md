@@ -236,8 +236,7 @@ Structure-Embedded-Systems_MATHA/
 │   │   ├── cad/               geometría y estado del diseño mecánico
 │   │   └── pcb/               proyecto KiCad de la placa (esquemático, PCB, Gerbers) y su BOM
 │   ├── integracion_ros2/      puente serial, EKF y LiDAR de la tesis (copias de referencia)
-│   ├── evidencias/            fotos y videos del robot funcionando
-│   ├── fuentes_tesis/         fragmentos LaTeX de la tesis
+│   ├── evidencias/            fotos y video del robot
 │   └── puesta_en_marcha.md    comprobaciones antes de operar
 └── ros2_ws/src/
     └── andesrobot_description   URDF de Martha (Navegación tiene una copia)
@@ -296,4 +295,6 @@ Marca cada casilla en el commit que lo resuelva (lista que armó Juli al subir e
 
 ---
 
-[Cómo subir cambios](docs/publicacion.md)
+**Cómo subir cambios.** `main` está protegida: crea una rama (`git switch -c mi-cambio`), haz tus
+commits, súbela con `git push -u origin HEAD` y abre un *pull request* en GitHub. Antes de cada
+commit revisa qué va a entrar con `git status` y `git diff --cached --stat`.
