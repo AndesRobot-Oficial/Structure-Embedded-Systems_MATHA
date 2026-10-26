@@ -5,6 +5,9 @@ Navegación tiene una **copia** para su simulación: cuando cambies algo aquí, 
 `andesrobot_description` completa a `Navegation/ros2_ws/src/` y en el commit de Navegación di de
 qué commit de Estructura viene. No se edita la copia.
 
+Origen: el paquete llegó desde Navegación (commit `dc1ee63`); la geometría de Martha con la torre
+(`tower:=true`) se portó del URDF de la tesis (`martha_nav` en `aa16846`).
+
 Convención REP-103/105: +X adelante, +Y izquierda, +Z arriba. Archivos: `urdf/martha.urdf.xacro`
 (geometría), `urdf/martha.sim.xacro` (plugins de Gazebo), `config/martha_controllers.yaml`
 (ros2_control de las ruedas en Gazebo, con `drive:=mecanum`).

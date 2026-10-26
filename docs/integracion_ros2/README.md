@@ -16,7 +16,7 @@ RPLIDAR → /scan
 - [ekf.yaml](config/ekf.yaml): fusión de vx, vy y velocidad angular odométrica con giro Z de IMU.
 - [rplidar.yaml](config/rplidar.yaml): configuración de RPLIDAR A2M8.
 
-Son copias de referencia del paquete `martha_nav`, no un paquete ROS instalable independiente. El puente conserva la importación `martha_nav.ros.common`; para ejecutarlo se necesita el paquete de origen y sus dependencias (`rclpy`, mensajes ROS, `std_srvs`, `pyserial`). EKF y LiDAR requieren `robot_localization` y `rplidar_ros`.
+Son copias de referencia del paquete `martha_nav` en el commit `e7993a9` (iguales en `c8faa84`, la revisión del [firmware](../../firmware/README.md)), no un paquete ROS instalable independiente. El puente conserva la importación `martha_nav.ros.common`; para ejecutarlo se necesita el paquete de origen y sus dependencias (`rclpy`, mensajes ROS, `std_srvs`, `pyserial`). EKF y LiDAR requieren `robot_localization` y `rplidar_ros`.
 
 ## Protocolo de esta copia
 

@@ -11,4 +11,4 @@ Secuencia de integración de la base móvil para el proyecto RoboCup.
 7. Comprobar timeout y las protecciones realmente implementadas en la placa.
 8. Registrar condiciones y resultados antes de ampliar las pruebas de la competencia.
 
-[Fotos y video de la plataforma](evidencias/README.md) · [Estado del desarrollo](estado_y_pendientes.md)
+[Fotos y video de la plataforma](evidencias/README.md) · [Estado y pendientes](../README.md#7-estado-y-lo-que-falta)

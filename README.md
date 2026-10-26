@@ -238,8 +238,7 @@ Structure-Embedded-Systems_MATHA/
 │   ├── integracion_ros2/      puente serial, EKF y LiDAR de la tesis (copias de referencia)
 │   ├── evidencias/            fotos y videos del robot funcionando
 │   ├── fuentes_tesis/         fragmentos LaTeX de la tesis
-│   ├── puesta_en_marcha.md    comprobaciones antes de operar
-│   └── estado_y_pendientes.md lo que falta y las diferencias entre fuentes
+│   └── puesta_en_marcha.md    comprobaciones antes de operar
 └── ros2_ws/src/
     └── andesrobot_description   URDF de Martha (Navegación tiene una copia)
 ```
@@ -279,8 +278,22 @@ Lo que viene en ROS, en este orden aproximado (como `andesrobot_bringup` y `driv
    `/base/wheel_odom`; EKF (`robot_localization`) → `/base/odom`.
 3. Botón de emergencia, botón de inicio y luces con sus nodos.
 
-Detalle en [estado y pendientes](docs/estado_y_pendientes.md).
+### Pendientes de hardware y firmware
+
+Marca cada casilla en el commit que lo resuelva (lista que armó Juli al subir el material).
+
+- [ ] Confirmar con el equipo los requisitos de RoboCup@Home 2027 que afectan la base.
+- [ ] PCB: completar las resistencias sin valor y pasar ERC/DRC en KiCad.
+- [ ] Generar los Gerbers desde la revisión aprobada (no reutilizar el ZIP sin comprobarlo).
+- [ ] Aclarar la etiqueta `+12V` de KiCad frente a la batería de 15 V de los diagramas.
+- [ ] Verificar GPIO23, la adaptación de niveles de los encoders y el rango de medición de
+      batería.
+- [ ] Registrar qué circuitos están montados y qué protecciones se han comprobado.
+- [ ] Confirmar en el robot el firmware cargado, los signos de las ruedas, los límites, las
+      ganancias PI y la calibración de sensores.
+- [ ] Completar la batería: capacidad, consumos, autonomía, conectores y calibres de cable.
+- [ ] Confirmar los modelos y el montaje de las dos RealSense del diagrama.
 
 ---
 
-[Procedencia de los archivos](docs/procedencia.md) · [Cómo subir cambios](docs/publicacion.md)
+[Cómo subir cambios](docs/publicacion.md)
