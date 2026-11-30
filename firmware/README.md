@@ -5,7 +5,7 @@
 El sketch está en [firmware.ino](firmware.ino), junto a [control.h](control.h) y [sensors.h](sensors.h).
 La carpeta y el sketch se llaman `firmware`, como requiere Arduino.
 
-Es la revisión del repo de la tesis `martha_nav` con la que Martha se presentó al jurado: rama
+Es la revisión del repo de la tesis `martha_nav` preparada para presentar a Martha ante el jurado: rama
 `feat/sim2d-training`, commit `d9a2d19` (30 de noviembre de 2026). Reemplaza la copia de `c8faa84`
 (21 de octubre). Los cambios salen de medir a Martha **en el piso**, con su peso y la torre
 (2026-11-25; detalle en `docs/dinamica-real.md` de la tesis):

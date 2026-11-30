@@ -269,15 +269,16 @@ tesis, ~17 cm tras un cero a 0,35 m/s). Detalle en el [firmware](firmware/README
 
 | Disponible | Por completar |
 |---|---|
-| Firmware de la tesis con el que Martha se presentó al jurado (`d9a2d19`) y sketches de prueba | Soldar el divisor de batería y el comparador de sobrecorriente |
+| Firmware de la tesis preparado para el jurado (`d9a2d19`) y sketches de prueba | Soldar el divisor de batería y el comparador de sobrecorriente |
 | Siete diagramas eléctricos, inventario, pines y conexiones | CAD mecánico nativo |
 | [Proyecto KiCad de la PCB](docs/hardware/pcb/README.md), Gerbers y BOM de la placa | Comprobar que los Gerbers (31/07/2026) correspondan al PCB editable |
-| URDF de Martha tal como está construida | Consumos medidos y datos completos de batería |
+| URDF de Martha tal como está construida (torre, elevador de la garra, LiDAR girado 180°) | Consumos medidos y datos completos de batería |
 | Fotografías e inventario de pruebas físicas | Paquete `andesrobot_bringup`: la base en ROS con los nombres del contrato |
 
 Lo que viene en ROS, en este orden aproximado (como `andesrobot_bringup` y `drivers/` de milo_ws):
 
-1. Firmware con micro-ROS: el ESP32 publica `/base/imu` y el estado de cada rueda.
+1. Firmware con micro-ROS: el ESP32 publica `/base/imu` y el estado de cada rueda (aún sin decidir
+   frente al puente serie de la tesis, que es lo que corre hoy).
 2. ros2_control en el laptop (`topic_based_ros2_control` + `mecanum_drive_controller`) →
    `/base/wheel_odom`; EKF (`robot_localization`) → `/base/odom`.
 3. Botón de emergencia, botón de inicio y luces con sus nodos.
