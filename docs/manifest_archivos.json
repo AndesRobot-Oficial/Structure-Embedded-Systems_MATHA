@@ -56,18 +56,6 @@
     "sha256": "e8a8731dd8119d745428ab29345cdc68209051b8ccef622933efe90fd9365fc1"
   },
   {
-    "archivo": "docs/integracion_ros2/referencia/common.py",
-    "sha256": "f719778c679d655544cdce7eafce272149a06cb66f88265149e75ff71c1ad2d7"
-  },
-  {
-    "archivo": "docs/integracion_ros2/referencia/esp32_bridge.py",
-    "sha256": "1fda2e5f1486043df592d2f72ae44e65495af3bf761374fa020645d12c46226b"
-  },
-  {
-    "archivo": "docs/integracion_ros2/config/ekf.yaml",
-    "sha256": "efaf5bee27a082ece627dce76aeb9d4af8789fd18ea11e2196e85f21bd605cd4"
-  },
-  {
     "archivo": "docs/integracion_ros2/config/rplidar.yaml",
     "sha256": "9cf25a3118cf209fe4fb7f4ddf66ed8fbec9c72f14adb4d30a6454f2a6fa437d"
   },
