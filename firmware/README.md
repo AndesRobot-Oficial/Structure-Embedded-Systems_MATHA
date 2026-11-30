@@ -35,8 +35,8 @@ Es la revisión del repo de la tesis `martha_nav` preparada para presentar a Mar
   En fast decay los motores no arrancaban por debajo de PWM ~130.
 - Encoders en cuadratura con PCNT y giro Z del MPU6050 (la IMU va montada de lado: el giro del
   robot sale del eje X del sensor, registro `0x43`).
-- Comandos seriales y reporte de velocidades a ROS 2 (protocolo en
-  [integración ROS 2](../docs/integracion_ros2/README.md)).
+- Comandos seriales y reporte de velocidades a ROS 2 (protocolo en el driver del PC,
+  [andesrobot_base_driver](../ros2_ws/src/andesrobot_base_driver/README.md#protocolo-serie)).
 - Timeout de comando (`CMD_TIMEOUT_MS = 500`): ver abajo.
 
 ## Qué pasa si deja de llegar `cmd_vel`

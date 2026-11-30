@@ -1,0 +1,32 @@
+# odom_ekf_node: el ekf_node de robot_localization que junta las ruedas y el giroscopio.
+# Es el ekf.yaml de la tesis (martha_nav d9a2d19, con el que se afinó el EKF) cambiando solo los
+# nombres al contrato. El ESP32 manda solo velocidades, así que la pose se integra aquí, una vez.
+# Publica /base/odom (remapeado en el launch) y la TF odom -> base_footprint.
+odom_ekf_node:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.2
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Cada *_config marca qué usar de ese sensor, en este orden:
+    #   x, y, z,  roll, pitch, yaw,  vx, vy, vz,  vroll, vpitch, vyaw,  ax, ay, az
+    odom0: /base/wheel_odom       # vx, vy, vyaw
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+
+    # Frame imu_link: el EKF necesita la TF base_footprint -> imu_link del URDF
+    # (robot_state_publisher, modelo:=true en el launch). Sin ella deja la IMU afuera SIN avisar.
+    imu0: /base/imu               # vyaw
+    imu0_config: [false, false, false,
+                  false, false, false,
+                  false, false, false,
+                  false, false, true,
+                  false, false, false]

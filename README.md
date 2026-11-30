@@ -62,8 +62,9 @@ flowchart LR
 ```
 
 El ESP32 controla las ruedas y reporta velocidades. El PC fusiona la odometría con la IMU (EKF)
-y recibe las mediciones del LiDAR. Hoy el PC y el ESP32 hablan por un protocolo serial propio
-([ver protocolo →](docs/integracion_ros2/README.md)); lo planeado es pasar a micro-ROS.
+y recibe las mediciones del LiDAR. El PC y el ESP32 hablan por un protocolo serie propio, y en el PC lo traduce a ROS 2 el paquete
+[andesrobot_base_driver](ros2_ws/src/andesrobot_base_driver/README.md) (el puente serie de la tesis;
+se descartó micro-ROS).
 
 ---
 
@@ -199,6 +200,18 @@ frena); el ESP32 responde `odom,vx,vy,wz,gz`
 > **Sin protecciones todavía:** el divisor de batería y el comparador de sobrecorriente no están
 > soldados, así que el firmware no detiene el robot con batería baja ni con un motor trabado.
 
+### La base en ROS
+
+```bash
+./robot.sh base
+```
+
+Arranca [andesrobot_base_driver](ros2_ws/src/andesrobot_base_driver/README.md): `base_driver_node`
+pasa `/cmd_vel` al ESP32 y publica `/base/wheel_odom` y `/base/imu`, y `odom_ekf_node` (el EKF de
+la tesis) publica `/base/odom` y la TF `odom → base_footprint`; también arranca
+`robot_state_publisher` con el URDF (el EKF lo necesita para usar la IMU). Queda en primer plano:
+`Ctrl+C` lo detiene y manda un cero al ESP32. Navegación usa el mismo paquete, descargado con versión fija.
+
 ---
 
 ## 4. Todos los comandos
@@ -213,6 +226,7 @@ Todos desde la carpeta del repo.
 | `./sim.sh shell` / `build` / `stop` | terminal en el contenedor / recompilar / apagar |
 | `./sim.sh cpu` / `software` / `gpu` | sin NVIDIA / RViz negro / con qué tarjeta dibuja |
 | `./robot.sh` | (laptop de Martha) contenedor con acceso a los USB |
+| `./robot.sh base` | la base en ROS: `/cmd_vel` → ESP32, `/base/odom` y la TF (`ESP32=/dev/ttyUSB0` sin udev) |
 | `./robot.sh puertos` | los puertos USB conectados, para las reglas udev |
 | `./robot.sh serial` | terminal serial con el ESP32 (`ESP32=/dev/ttyUSB0` sin udev) |
 | `./robot.sh shell` / `build` / `stop` | igual que en `sim.sh`, en modo robot |
@@ -226,7 +240,7 @@ Structure-Embedded-Systems_MATHA/
 ├── sim.sh                     el modelo y las pruebas, en tu PC
 ├── robot.sh                   en el laptop de Martha (USB del ESP32 y del LiDAR)
 ├── docker/                    la imagen martha:humble (copia exacta de la de Navegación, salvo
-│   │                          compose.yaml) y el micro-ROS agent
+│   │                          compose.yaml); martha.repos baja los drivers del LiDAR y de la base
 │   └── udev/                  nombres fijos /dev/martha_esp32 y /dev/martha_lidar
 ├── firmware/                  sketch del ESP32 (control PI, encoders, IMU, protocolo serial) y
 │                              sketches de prueba para la puesta en marcha
@@ -236,13 +250,15 @@ Structure-Embedded-Systems_MATHA/
 │   │   ├── bom/               materiales y compras
 │   │   ├── cad/               geometría y estado del diseño mecánico
 │   │   └── pcb/               proyecto KiCad de la placa (esquemático, PCB, Gerbers) y su BOM
-│   ├── integracion_ros2/      puente serial, EKF y LiDAR de la tesis (copias de referencia)
+│   ├── integracion_ros2/      dónde quedó la integración de la tesis y el yaml del LiDAR
 │   ├── evidencias/            fotos y videos del robot funcionando
 │   ├── fuentes_tesis/         fragmentos LaTeX de la tesis
 │   ├── puesta_en_marcha.md    comprobaciones antes de operar
 │   └── estado_y_pendientes.md lo que falta y las diferencias entre fuentes
 └── ros2_ws/src/
-    └── andesrobot_description   URDF de Martha (Navegación tiene una copia)
+    ├── andesrobot_description   URDF de Martha (Navegación tiene una copia)
+    └── andesrobot_base_driver   driver de la base: puente serie con el ESP32 + EKF (Navegación lo
+                                 descarga por tag)
 ```
 
 ---
@@ -253,9 +269,9 @@ Navegación y Estructura se conectan solo por estos tópicos. Navegación nunca 
 
 | Interfaz | Tipo | Quién | Hoy |
 |---|---|---|---|
-| `/cmd_vel` | `geometry_msgs/Twist` (`linear.x`, `linear.y`, `angular.z`) | Navegación → Estructura | el puente serial lo pasa al ESP32 |
-| `/base/odom` + TF `odom → base_footprint` | `nav_msgs/Odometry` | Estructura | EKF de ruedas + IMU (con los nombres de la tesis, falta pasarlos al contrato) |
-| `/base/imu` | `sensor_msgs/Imu` | Estructura | giro Z del MPU6050 |
+| `/cmd_vel` | `geometry_msgs/Twist` (`linear.x`, `linear.y`, `angular.z`) | Navegación → Estructura | `base_driver_node` lo pasa al ESP32 |
+| `/base/odom` + TF `odom → base_footprint` | `nav_msgs/Odometry` | Estructura | `odom_ekf_node`: EKF de ruedas (`/base/wheel_odom`) + IMU |
+| `/base/imu` | `sensor_msgs/Imu` | Estructura | giro Z del MPU6050 (`base_driver_node`, frame `imu_link`) |
 | `/base/emergency_stop`, `/base/start_button`, `/base/set_led_state` | | Estructura | falta |
 | `/tf_static` (URDF) | | Estructura (`robot_state_publisher`) | `andesrobot_description` |
 
@@ -273,15 +289,15 @@ tesis, ~17 cm tras un cero a 0,35 m/s). Detalle en el [firmware](firmware/README
 | Siete diagramas eléctricos, inventario, pines y conexiones | CAD mecánico nativo |
 | [Proyecto KiCad de la PCB](docs/hardware/pcb/README.md), Gerbers y BOM de la placa | Comprobar que los Gerbers (31/07/2026) correspondan al PCB editable |
 | URDF de Martha tal como está construida (torre, elevador de la garra, LiDAR girado 180°) | Consumos medidos y datos completos de batería |
-| Fotografías e inventario de pruebas físicas | Paquete `andesrobot_bringup`: la base en ROS con los nombres del contrato |
+| Fotografías e inventario de pruebas físicas | Probar `andesrobot_base_driver` en Martha (los nombres cambiaron respecto a la tesis) |
+| Driver de la base en ROS con los nombres del contrato (`andesrobot_base_driver`) | |
 
-Lo que viene en ROS, en este orden aproximado (como `andesrobot_bringup` y `drivers/` de milo_ws):
+Lo que viene en ROS, en este orden aproximado:
 
-1. Firmware con micro-ROS: el ESP32 publica `/base/imu` y el estado de cada rueda (aún sin decidir
-   frente al puente serie de la tesis, que es lo que corre hoy).
-2. ros2_control en el laptop (`topic_based_ros2_control` + `mecanum_drive_controller`) →
-   `/base/wheel_odom`; EKF (`robot_localization`) → `/base/odom`.
-3. Botón de emergencia, botón de inicio y luces con sus nodos.
+1. Probar `andesrobot_base_driver` en Martha: la prueba de la arquitectura (`/cmd_vel` a 0,2 m/s
+   durante 5 s → avanza ~1 m y `/base/odom` marca cerca de 1 m), de lado y girando.
+2. Botón de emergencia (`/base/emergency_stop`, que `base_driver_node` todavía no escucha), botón
+   de inicio y luces con sus nodos.
 
 Detalle en [estado y pendientes](docs/estado_y_pendientes.md).
 
