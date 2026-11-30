@@ -45,11 +45,11 @@
   },
   {
     "archivo": "firmware/control.h",
-    "sha256": "cf42502fbcbf717f3fb6ebd6d58cc7fb7b2b4b00fd97fd6950b5d8d983f5af18"
+    "sha256": "7968175eb044993d98b287103afc66367db6708dff880d1fabafd9f05bd8e0fa"
   },
   {
     "archivo": "firmware/firmware.ino",
-    "sha256": "984f3991057cf75e865d63f75cb91cf0f3e2c7b53c53192397e61b6046bbb12b"
+    "sha256": "3a3165c456fe9b4d0dafdbfeab251688401d840cac0b0f7d72115072f2612cfc"
   },
   {
     "archivo": "firmware/sensors.h",
@@ -61,7 +61,7 @@
   },
   {
     "archivo": "docs/integracion_ros2/referencia/esp32_bridge.py",
-    "sha256": "079e7d8f9d93c1ca257b337d128cebb34ac2282202c1294e4fb3d9ed989acb86"
+    "sha256": "1fda2e5f1486043df592d2f72ae44e65495af3bf761374fa020645d12c46226b"
   },
   {
     "archivo": "docs/integracion_ros2/config/ekf.yaml",
@@ -69,7 +69,7 @@
   },
   {
     "archivo": "docs/integracion_ros2/config/rplidar.yaml",
-    "sha256": "ed981a8cd57671f8c0934a9121ca29853ad6f84196ee88b94477c8268ff51bae"
+    "sha256": "9cf25a3118cf209fe4fb7f4ddf66ed8fbec9c72f14adb4d30a6454f2a6fa437d"
   },
   {
     "archivo": "docs/hardware/electrica/esquematicos/01_distribucion_potencia.png",

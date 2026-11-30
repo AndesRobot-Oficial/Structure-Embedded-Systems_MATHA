@@ -56,6 +56,17 @@ def test_sin_plugins_fuera_de_simulacion():
     assert '<plugin' not in expand(drive='planar', sim=False)
 
 
+@pytest.mark.parametrize('tower,x,yaw', [(True, 0.195, np.pi), (False, 0.2325, 0.0)])
+def test_laser_como_esta_montado(tower, x, yaw):
+    # Martha real (martha_nav d9a2d19): lidar a 0.195 m de base_link y girado 180 grados.
+    robot = ET.fromstring(expand(tower=tower))
+    origin = next(j for j in robot.findall('joint') if j.get('name') == 'laser_joint').find('origin')
+    assert float(origin.get('xyz').split()[0]) == pytest.approx(x)
+    assert [float(v) for v in origin.get('rpy').split()] == pytest.approx([0, 0, yaw])
+    links = {link.get('name') for link in robot.findall('link')}
+    assert ({'tower_lift_motor_left', 'tower_lift_motor_right', 'tower_lift_part_left'} <= links) == tower
+
+
 def _transformada(origin):
     """Matriz 4x4 de un <origin xyz rpy> (identidad si no hay)."""
     m = np.eye(4)
@@ -73,7 +84,8 @@ def _transformada(origin):
 @pytest.mark.parametrize('drive', ['planar', 'mecanum'])
 def test_masa_y_centro_de_masa_medidos(drive):
     # Martha real pesada el 2026-11-04 (11.87 kg con la torre); el centro de masa en x, y salió
-    # de pesar bajo cada rueda. Si cambias una masa del modelo, reajusta base_link.
+    # de pesar bajo cada rueda. Si cambias una masa del modelo, reajusta base_link. El elevador de
+    # la garra (tower_lift_*) se modeló después con masa estimada y queda fuera de la cuenta.
     robot = ET.fromstring(expand(drive=drive, tower=True))
     padres = {j.find('child').get('link'): (j.find('parent').get('link'),
                                             _transformada(j.find('origin')))
@@ -88,7 +100,7 @@ def test_masa_y_centro_de_masa_medidos(drive):
     masa, momento = 0.0, np.zeros(3)
     for link in robot.findall('link'):
         inercial = link.find('inertial')
-        if inercial is None:
+        if inercial is None or link.get('name').startswith('tower_lift'):
             continue
         m = float(inercial.find('mass').get('value'))
         masa += m

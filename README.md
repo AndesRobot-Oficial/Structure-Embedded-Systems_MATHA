@@ -191,7 +191,8 @@ arduino-cli upload --fqbn esp32:esp32:esp32doit-devkit-v1 -p /dev/martha_esp32 f
 ```
 
 Es una terminal con el ESP32: al arrancar responde `ready`; escribe `cmd_vel,0.1,0,0` y las ruedas
-avanzan (si no llega otro comando en 500 ms, se detienen); el ESP32 responde `odom,vx,vy,wz,gz`
+avanzan (si no llega otro comando en 500 ms, el firmware las suelta y Martha rueda hasta pararse: no
+frena); el ESP32 responde `odom,vx,vy,wz,gz`
 50 veces por segundo. Salir: `Ctrl+]`. Hazlo **con las ruedas en el aire** y sigue la
 [puesta en marcha](docs/puesta_en_marcha.md).
 
@@ -258,7 +259,9 @@ Navegación y Estructura se conectan solo por estos tópicos. Navegación nunca 
 | `/base/emergency_stop`, `/base/start_button`, `/base/set_led_state` | | Estructura | falta |
 | `/tf_static` (URDF) | | Estructura (`robot_state_publisher`) | `andesrobot_description` |
 
-Si `/cmd_vel` deja de llegar 0,5 s, la base se detiene (el firmware ya lo hace).
+Si `/cmd_vel` deja de llegar 0,5 s, el firmware deja de mover las ruedas y avisa
+`cmd_vel_timeout`, pero **no frena**: los motores quedan sueltos y Martha rueda por inercia (en la
+tesis, ~17 cm tras un cero a 0,35 m/s). Detalle en el [firmware](firmware/README.md#qué-pasa-si-deja-de-llegar-cmd_vel).
 
 ---
 
@@ -266,15 +269,16 @@ Si `/cmd_vel` deja de llegar 0,5 s, la base se detiene (el firmware ya lo hace).
 
 | Disponible | Por completar |
 |---|---|
-| Firmware que funciona en el robot (c8faa84) y sketches de prueba | Soldar el divisor de batería y el comparador de sobrecorriente |
+| Firmware de la tesis preparado para el jurado (`d9a2d19`) y sketches de prueba | Soldar el divisor de batería y el comparador de sobrecorriente |
 | Siete diagramas eléctricos, inventario, pines y conexiones | CAD mecánico nativo |
 | [Proyecto KiCad de la PCB](docs/hardware/pcb/README.md), Gerbers y BOM de la placa | Comprobar que los Gerbers (31/07/2026) correspondan al PCB editable |
-| URDF de Martha tal como está construida | Consumos medidos y datos completos de batería |
+| URDF de Martha tal como está construida (torre, elevador de la garra, LiDAR girado 180°) | Consumos medidos y datos completos de batería |
 | Fotografías e inventario de pruebas físicas | Paquete `andesrobot_bringup`: la base en ROS con los nombres del contrato |
 
 Lo que viene en ROS, en este orden aproximado (como `andesrobot_bringup` y `drivers/` de milo_ws):
 
-1. Firmware con micro-ROS: el ESP32 publica `/base/imu` y el estado de cada rueda.
+1. Firmware con micro-ROS: el ESP32 publica `/base/imu` y el estado de cada rueda (aún sin decidir
+   frente al puente serie de la tesis, que es lo que corre hoy).
 2. ros2_control en el laptop (`topic_based_ros2_control` + `mecanum_drive_controller`) →
    `/base/wheel_odom`; EKF (`robot_localization`) → `/base/odom`.
 3. Botón de emergencia, botón de inicio y luces con sus nodos.
