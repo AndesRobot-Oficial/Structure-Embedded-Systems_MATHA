@@ -7,9 +7,10 @@
        - el frame del lidar se llama "laser", igual que en Milo.
        - se agrega imu_link (la IMU real es de Estructura; en Gazebo la simula martha.sim.xacro).
      Las medidas son las de martha_nav. Con tower=true (el valor por defecto) es la Martha tal como
-     está construida, medida el 2026-10-21 con cinta, fotos y el propio lidar. Dos tablas de 5 mm
-     separadas 10 cm, el lidar sobre la de arriba a 0.19 m delante de base_link y la torre de
-     aluminio. Con tower=false queda el modelo original de martha_nav (el robot ROBOTS['martha'] de
+     está construida, medida el 2026-10-21 con cinta, fotos y el propio lidar, y de nuevo el
+     2026-11-24 tras montar el elevador de la garra (martha_nav d9a2d19). Dos tablas de 5 mm
+     separadas 10 cm, el lidar sobre la de arriba a 0.195 m delante de base_link y girado 180
+     grados, y la torre de aluminio con los motores del elevador. Con tower=false queda el modelo original de martha_nav (el robot ROBOTS['martha'] de
      la tesis), sin tablas ni torre y con el lidar a 0.2325 m.
 
      Revisar el resultado
@@ -34,8 +35,8 @@
                     Más realista y más lento. Le falta el puente /cmd_vel -> controlador ->
                     /base/odom, que es trabajo de Estructura.
          tower      true = la Martha real, con sus dos tablas y la torre de perfiles de aluminio.
-                    Los 4 postes cruzan el plano del lidar, así que el lidar los ve (igual que en el
-                    robot). false = el modelo original de martha_nav, sin torre.
+                    Los 4 postes y el elevador de la garra cruzan el plano del lidar, así que el lidar
+                    los ve (igual que en el robot). false = el modelo original de martha_nav, sin torre.
          sim        agrega los plugins de Gazebo (martha.sim.xacro). false para RViz o el robot real.
          lidar_samples  rayos por vuelta del lidar simulado (360 = 1 por grado, lo que usa el PPO).
     -->
@@ -77,11 +78,16 @@
     <xacro:property name="wheel_pos_z" value="0.08" />
     <!-- built = la Martha real (tower=true). Casi todas las medidas de abajo dependen de esto. -->
     <xacro:property name="built" value="${'$(arg tower)' == 'true'}" />
-    <!-- Lidar. Distancia delante de base_link, el lidar_offset_x de martha_nav (0.19 m en la Martha
-         real, ROBOTS['martha_tower']; 0.2325 m en el modelo original, ROBOTS['martha']). -->
+    <!-- Lidar. Distancia delante de base_link, el lidar_offset_x de martha_nav (0.195 m en la Martha
+         real, ROBOTS['martha_tower'], medido el 2026-11-24; 0.2325 m en el modelo original,
+         ROBOTS['martha']). -->
     <xacro:property name="lidar_length" value="0.04" />
     <xacro:property name="lidar_radius" value="0.0475" />
-    <xacro:property name="lidar_x" value="${0.19 if built else 0.2325}" />
+    <xacro:property name="lidar_x" value="${0.195 if built else 0.2325}" />
+    <!-- En la Martha real el lidar está montado girado 180 grados. El frame laser gira con él, así
+         RViz, slam_toolbox y la política de la tesis ubican cada rayo por TF. El driver del lidar
+         no debe voltear el scan además (flip_x_axis false), o quedaría girado dos veces. -->
+    <xacro:property name="lidar_yaw" value="${pi if built else 0}" />
     <!-- Caja de colisión del cuerpo, levantada del suelo para que apoyar las ruedas no cuente
          como choque. Mide 0.58 x 0.41 m, 2 cm más larga que la huella de 0.56 m para tapar las
          ruedas, así una pared siempre toca primero la caja y no una rueda. -->
@@ -179,7 +185,8 @@
         <!-- Masa repartida como una caja del tamaño de la caja de contacto. En la Martha real,
              base_link lleva lo que no tiene link propio (tablas, marco de las ruedas, motores,
              batería de 0.423 kg, electrónica), o sea los 11.87 kg medidos (2026-11-04, con la torre)
-             menos los demás links (6.422 kg). Su centro de masa deja el del robot en x = -0.10 m,
+             menos los demás links (6.422 kg, sin contar el elevador de la garra, que se modeló
+             después y no consta si ya estaba montado al pesar). Su centro de masa deja el del robot en x = -0.10 m,
              y = 0, lo que dio pesar bajo cada rueda (con 13 % de error en la suma). La altura
              (0.10 m) es estimada, falta medirla. El modelo original (tower=false) sigue con 20 kg. -->
         <xacro:property name="base_mass" value="${5.448 if built else 20}" />
@@ -213,7 +220,8 @@
     <joint name="laser_joint" type="fixed">
         <parent link="base_link" />
         <child link="laser" />
-        <origin xyz="${lidar_x} 0 ${scan_z if built else contact_shell_center_z + contact_shell_height/2 + lidar_length/2 + lidar_shell_clearance}"/>
+        <origin xyz="${lidar_x} 0 ${scan_z if built else contact_shell_center_z + contact_shell_height/2 + lidar_length/2 + lidar_shell_clearance}"
+                rpy="0 0 ${lidar_yaw}"/>
     </joint>
 
     <!-- IMU. Posición provisoria (centro del chasis); Estructura la corrige cuando la monte. -->
@@ -272,6 +280,16 @@
         <xacro:profile_bar name="tower_crossbar_front_high" x="${post_x_front}" y="0" z="${upper_board_top + crossbar_high_front + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
         <xacro:profile_bar name="tower_crossbar_rear_low" x="${post_x_rear}" y="0" z="${upper_board_top + crossbar_low + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
         <xacro:profile_bar name="tower_crossbar_rear_high" x="${post_x_rear}" y="0" z="${upper_board_top + crossbar_high_rear + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
+        <!-- Elevador de la garra (martha_nav d9a2d19). Sus motores en los postes delanteros y, a la
+             izquierda, la pieza entre los postes que casi nunca devuelve lectura. Son las cajas de
+             ROBOTS['martha_tower'].posts después de los 4 postes, ajustadas al scan; cruzan el plano
+             del lidar, así que el lidar las ve. Los 6 cm de alto desde la tabla son una suposición
+             (solo tienen que cruzar el plano del scan) y su masa sale de la fórmula de perfil, no de
+             pesarlas. -->
+        <xacro:property name="lift_z" value="${upper_board_top + 0.03}" />
+        <xacro:profile_bar name="tower_lift_motor_left" x="0.006" y="0.144" z="${lift_z}" sx="0.038" sy="0.044" sz="0.06" />
+        <xacro:profile_bar name="tower_lift_motor_right" x="0.022" y="-0.141" z="${lift_z}" sx="0.070" sy="0.032" sz="0.06" />
+        <xacro:profile_bar name="tower_lift_part_left" x="-0.1205" y="0.095" z="${lift_z}" sx="0.135" sy="0.010" sz="0.06" />
 
         <!-- Marco entre las dos tablas, bajo los postes de la torre (y = +-post_y), de perfil de
              20 x 20 mm. Por lado, un largo sobre la tabla de abajo y otro bajo la de arriba, a todo
