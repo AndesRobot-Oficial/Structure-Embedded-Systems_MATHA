@@ -4,8 +4,8 @@
 |---|---|
 | Diagramas eléctricos | Siete PNG aportados por el equipo |
 | PCB | Proyecto KiCad, librerías y Gerbers aportados en la carpeta del repositorio |
-| Firmware | `martha_nav` en c8faa84605207ce6f4ebea11acf5fcea83ed4580 (21/10/2026), la revisión que funciona en el robot |
-| Configuración ROS de referencia | `martha_nav` en e7993a90ace9e0272ac43eeeb9a4230fb19da2fe (igual en c8faa84) |
+| Firmware | `martha_nav` en d9a2d19 (rama `feat/sim2d-training`, 30/11/2026), la versión del jurado; antes c8faa84 (21/10/2026). `sensors.h` y los sketches de prueba siguen como en c8faa84: en la tesis solo cambiaron comentarios |
+| Configuración ROS de referencia | `martha_nav` en d9a2d19 (puente, EKF y LiDAR) |
 | URDF | repo Navegation, commit dc1ee63 (`ros2_ws/src/andesrobot_description`) |
 | Evidencias | Cuatro fotografías seleccionadas por el equipo y video local |
 | Portada | Ilustración conceptual vectorial creada para la documentación |
