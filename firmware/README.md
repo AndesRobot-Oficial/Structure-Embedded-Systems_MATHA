@@ -101,4 +101,8 @@ arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 firmware
 arduino-cli upload --fqbn esp32:esp32:esp32doit-devkit-v1 -p /dev/martha_esp32 firmware
 ```
 
+Sin las reglas udev, el puerto es el `/dev/ttyUSB*` del ESP32 (`./robot.sh puertos`): `-p /dev/ttyUSB0`.
+Para usar el puerto desde el PC, tu usuario tiene que estar en el grupo `dialout`
+(`sudo usermod -aG dialout $USER` y volver a iniciar sesión).
+
 Después de cargarlo, seguir la [puesta en marcha](../docs/puesta_en_marcha.md).
