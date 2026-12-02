@@ -90,11 +90,12 @@ se descartó micro-ROS).
 
 ```bash
 sudo apt update
-sudo apt install -y docker.io docker-compose-v2 docker-buildx git x11-xserver-utils
-sudo usermod -aG docker $USER
+sudo apt install -y docker.io docker-compose-v2 docker-buildx git curl x11-xserver-utils
+sudo usermod -aG docker,dialout $USER
 ```
 
-Después **reinicia** el computador (o cierra sesión y vuelve a entrar). Para ver si quedó bien:
+Después **reinicia** el computador (o cierra sesión y vuelve a entrar). `dialout` es el grupo que
+puede usar los puertos USB-serie: hace falta para cargar el firmware desde el PC. Para ver si quedó bien:
 
 ```bash
 docker run --rm hello-world
@@ -141,7 +142,9 @@ curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.
 arduino-cli core update-index --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json && arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 ```
 
-Detalles en [firmware](firmware/README.md).
+`arduino-cli` queda en `~/.local/bin`. Ubuntu lo agrega al `PATH` al iniciar sesión si la carpeta ya
+existe; si `arduino-cli` dice *command not found*, cierra sesión y vuelve a entrar. Detalles en
+[firmware](firmware/README.md).
 
 ---
 
@@ -185,6 +188,8 @@ arduino-cli compile --fqbn esp32:esp32:esp32doit-devkit-v1 firmware
 arduino-cli upload --fqbn esp32:esp32:esp32doit-devkit-v1 -p /dev/martha_esp32 firmware
 ```
 
+Sin las reglas udev, el puerto es el `/dev/ttyUSB*` del ESP32 (`./robot.sh puertos`): `-p /dev/ttyUSB0`.
+
 ### Probar la base sin ROS
 
 ```bash
@@ -211,6 +216,46 @@ pasa `/cmd_vel` al ESP32 y publica `/base/wheel_odom` y `/base/imu`, y `odom_ekf
 la tesis) publica `/base/odom` y la TF `odom → base_footprint`; también arranca
 `robot_state_publisher` con el URDF (el EKF lo necesita para usar la IMU). Queda en primer plano:
 `Ctrl+C` lo detiene y manda un cero al ESP32. Navegación usa el mismo paquete, descargado con versión fija.
+Sin las reglas udev: `ESP32=/dev/ttyUSB0 ./robot.sh base`.
+
+Para comprobarla, en otra terminal (los comandos `ros2` van dentro del contenedor):
+
+```bash
+./robot.sh shell
+```
+```bash
+ros2 topic hz /base/odom
+```
+
+Tienen que llegar unos 50 mensajes por segundo. Con eso corriendo, Navegación ya puede mapear y
+navegar (`./robot.sh mapear` / `./robot.sh nav <mapa>` en su repo).
+
+### Antes de la prueba: alistar el laptop de Martha
+
+Hazlo el día antes, con internet. Lo de Navegación (LiDAR, mapa, lugares) está en su README.
+
+1. **Docker**, y tu usuario en los grupos `docker` y `dialout` ([Instalar](#1-instalar-una-vez-por-computador)).
+2. **Los dos repos**, uno al lado del otro en `~/AndesRobot` ([El repo](#el-repo)). Si ya estaban,
+   al día:
+   ```bash
+   cd ~/AndesRobot/Structure-Embedded-Systems_MATHA && git checkout main && git pull
+   ```
+   ```bash
+   cd ~/AndesRobot/Navegation && git checkout main && git pull
+   ```
+3. **Construir la imagen ya**, no frente al equipo: la primera vez descarga y compila todo (15-30
+   min). Es la misma imagen `martha:humble` de Navegación, así que basta una vez en cualquiera de
+   los dos repos:
+   ```bash
+   cd ~/AndesRobot/Structure-Embedded-Systems_MATHA && ./robot.sh
+   ```
+4. **El firmware del ESP32.** El de `firmware/` es el que se presentó al jurado (30 nov). Si el
+   ESP32 ya lo tiene, no hay que cargar nada; si no sabes cuál tiene, cárgalo
+   ([Cargar el firmware](#cargar-el-firmware)).
+5. **El puerto del ESP32**: `/dev/martha_esp32` con las [reglas udev](docker/udev/README.md); sin
+   ellas, el `/dev/ttyUSB*` que muestre `./robot.sh puertos`.
+6. **Probar la base** con las ruedas en el aire: `./robot.sh base` y `ros2 topic hz /base/odom`
+   (arriba). Con el teleop de Navegación (`./robot.sh teleop` allá) las ruedas tienen que girar.
 
 ---
 

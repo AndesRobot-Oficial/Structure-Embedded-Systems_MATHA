@@ -51,7 +51,7 @@ ros2 launch andesrobot_base_driver base_driver.launch.py
 Sin las reglas udev: `port:=/dev/ttyUSB0`. Si el puerto no abre, `base_driver_node` lo dice y
 termina, y con él el launch entero (el EKF solo no sirve).
 
-Prueba rápida sin Navegación (en otra terminal): `ros2 topic hz /base/odom` (~50 Hz) y
+Prueba rápida sin Navegación (en otra terminal, dentro del contenedor: `./robot.sh shell`): `ros2 topic hz /base/odom` (~50 Hz) y
 
 ```bash
 ros2 topic pub -r 20 /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.2}}"
