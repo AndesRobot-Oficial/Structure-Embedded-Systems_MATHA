@@ -25,33 +25,34 @@ Convención REP-103/105: +X adelante, +Y izquierda, +Z arriba. Archivos: `urdf/m
   (`drive:=mecanum`). `lx + ly` = 0.385 m, igual que en el firmware.
 - Caja de contacto 0.58 × 0.41 m (la usan la navegación y el filtro de la torre).
 
-## Martha tal como está construida (`tower:=true`, medida el 2026-10-21 y el 2026-11-24)
+## Martha tal como está construida (`tower:=true`, medida el 2026-10-21, el 2026-11-24 y el 2026-12-05)
 
 Geometría de la tesis (`martha_nav`, commit `d9a2d19`, la versión del jurado), con los frames del
-contrato y el marco y las masas de Estructura.
-
+contrato y el marco y las masas de Estructura. La torre se rehízo el 2026-12-05.
 
 - Dos tablas de 5 mm: la de abajo con la forma del chasis (tope a 0.095 m) y la de arriba de
   0.57 × 0.405 m (tope a 0.20 m). El LiDAR va sobre la de arriba, 0.195 m delante de `base_link`
   y montado al revés (girado 180°), medido de nuevo el 2026-11-24 tras montar el elevador.
-- Marco entre las tablas, de perfil de 20 × 20 mm bajo los postes de la torre (y = ±0.11 m): por
+- Marco entre las tablas, de perfil de 20 × 20 mm en y = ±0.11 m (bajo la torre anterior): por
   lado, un largo sobre la tabla de abajo y otro bajo la de arriba, unidos por dos verticales en
   x = ±0.125 m. Adelante y atrás lo cierra un perfil doble de 20 × 40 mm sobre la tabla de abajo.
   Queda bajo el plano del LiDAR. Posiciones sacadas de fotos, sin medir con cinta.
-- Torre de perfiles de aluminio: 4 postes de 20 × 40 mm (el lado largo en x) y 0.91 m de alto, en
-  x = −0.033 m (adelante) y −0.208 m (atrás), y = ±0.11 m, con un travesaño bajo y uno alto por
-  par. Los postes cruzan el plano del LiDAR: se ven en el scan (Navegación los borra con su
-  filtro de la torre). Las masas y la sección de los travesaños son estimadas.
-- Elevador de la garra: sus dos motores en los postes delanteros y una pieza a la izquierda entre
-  los postes, como tres cajas (`tower_lift_*`) ajustadas a lo que ve el LiDAR. Cruzan el plano del
-  scan, así que también aparecen en él. Su alto (6 cm desde la tabla) es supuesto y su masa
-  (~0.19 kg en total) sale de la fórmula de perfil, no de pesarlas.
-- Masa total 11.87 kg (pesada el 2026-11-04 con la torre; cada rueda 0.613 kg, batería 0.423 kg),
-  más el elevador estimado (no consta si estaba montado al pesar: falta volver a pesar).
-  `base_link` lleva lo que no tiene link propio (5.448 kg), con su centro de masa puesto para que el
-  del robot quede en x = −0.10 m, y = 0, según el peso bajo cada rueda. La altura del centro de
-  masa (0.21 m en el modelo) es estimada. `test_masa_y_centro_de_masa_medidos` lo vigila (sin el
-  elevador) y `test_laser_como_esta_montado` la posición y el giro del LiDAR.
+- Torre (rehecha el 2026-12-05, medida con cinta): justo detrás del LiDAR, el elevador de la
+  garra, con su cara a 14.3 cm del LiDAR. Una columna central de aluminio de 6 × 6 cm (sube
+  1.04 m, 1.75 cm a la derecha del centro) entre dos motores paso a paso de 4.25 cm con su
+  soporte de 1.1 cm, 16.7 cm en total, sobre una base de perfiles de 22.5 × 22 × 2 cm; un
+  tornillo sin fin por motor y la placa de madera del brazo (23 × 38 × 2 cm) delante. Es lo
+  único del robot que ve el LiDAR (Navegación lo borra con su filtro de la torre). Atrás, una
+  caja de tablas de 3 mm de 27 × 25.5 × 45 cm cuyos lados empiezan 6 cm sobre la tabla,
+  sostenida por dos perfiles de 100 × 20 mm. Con el carro en su tope, la placa empieza 11.5 cm
+  sobre la tabla; la base empieza 7 cm detrás del LiDAR. Las masas de la torre son estimadas.
+- Masa: 11.87 kg pesados el 2026-11-04 con la torre anterior de 4 postes (cada rueda 0.613 kg,
+  batería 0.423 kg). Con la torre nueva no se ha vuelto a pesar: el modelo da 12.47 kg, con la
+  torre estimada. `base_link` lleva lo que no tiene link propio (5.448 kg), con su centro de masa
+  puesto para que el robot de entonces quedara en x = −0.10 m, y = 0, según el peso bajo cada
+  rueda. La altura del centro de masa es estimada. `test_masa_y_centro_de_masa_medidos` vigila
+  Martha sin la torre (9.49 kg, x = −0.095 m) y `test_laser_como_esta_montado` la posición y el
+  giro del LiDAR.
 - `tower:=false` es el modelo original de la tesis, sin tablas ni torre y con el LiDAR a 0.2325 m.
 
 ## Argumentos del xacro

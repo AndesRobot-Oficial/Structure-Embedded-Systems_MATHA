@@ -41,7 +41,7 @@ def test_frames_del_contrato(drive, sim, tower):
     # base_footprint es la raíz (nadie la tiene como hija) y laser / imu_link existen.
     assert 'base_footprint' in links and 'base_footprint' not in hijos
     assert {'base_link', 'laser', 'imu_link'} <= links
-    assert any(name.startswith('tower_post') for name in links) == tower
+    assert any(name.startswith('tower_lift') for name in links) == tower
 
 
 def test_topics_del_contrato_en_simulacion():
@@ -64,7 +64,7 @@ def test_laser_como_esta_montado(tower, x, yaw):
     assert float(origin.get('xyz').split()[0]) == pytest.approx(x)
     assert [float(v) for v in origin.get('rpy').split()] == pytest.approx([0, 0, yaw])
     links = {link.get('name') for link in robot.findall('link')}
-    assert ({'tower_lift_motor_left', 'tower_lift_motor_right', 'tower_lift_part_left'} <= links) == tower
+    assert ({'tower_lift_column', 'tower_lift_motor_left', 'tower_lift_motor_right'} <= links) == tower
 
 
 def _transformada(origin):
@@ -83,9 +83,12 @@ def _transformada(origin):
 
 @pytest.mark.parametrize('drive', ['planar', 'mecanum'])
 def test_masa_y_centro_de_masa_medidos(drive):
-    # Martha real pesada el 2026-11-04 (11.87 kg con la torre); el centro de masa en x, y salió
-    # de pesar bajo cada rueda. Si cambias una masa del modelo, reajusta base_link. El elevador de
-    # la garra (tower_lift_*) se modeló después con masa estimada y queda fuera de la cuenta.
+    # Martha real pesada el 2026-11-04 (11.87 kg con la torre de 4 postes de entonces); el centro
+    # de masa en x, y salió de pesar bajo cada rueda. La torre se rehízo el 2026-12-05 y no se ha
+    # vuelto a pesar, así que se revisa Martha sin la torre (tower_* y lift_screws), que no
+    # cambió: los 11.87 kg menos los 2.38 kg que el modelo le daba a la torre de postes, con el
+    # centro de masa que eso deja (x = -0.095 m). Si cambias una masa del modelo, reajusta
+    # base_link.
     robot = ET.fromstring(expand(drive=drive, tower=True))
     padres = {j.find('child').get('link'): (j.find('parent').get('link'),
                                             _transformada(j.find('origin')))
@@ -100,12 +103,13 @@ def test_masa_y_centro_de_masa_medidos(drive):
     masa, momento = 0.0, np.zeros(3)
     for link in robot.findall('link'):
         inercial = link.find('inertial')
-        if inercial is None or link.get('name').startswith('tower_lift'):
+        nombre = link.get('name')
+        if inercial is None or nombre.startswith('tower_') or nombre == 'lift_screws':
             continue
         m = float(inercial.find('mass').get('value'))
         masa += m
         momento += m * (pose(link.get('name')) @ _transformada(inercial.find('origin')))[:3, 3]
     x, y, _ = momento / masa
-    assert masa == pytest.approx(11.87, abs=0.01)
-    assert x == pytest.approx(-0.10, abs=0.005)
+    assert masa == pytest.approx(9.49, abs=0.01)
+    assert x == pytest.approx(-0.095, abs=0.005)
     assert y == pytest.approx(0.0, abs=0.005)
