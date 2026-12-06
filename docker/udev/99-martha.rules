@@ -3,19 +3,21 @@
 #   /dev/martha_lidar   RPLIDAR A2M8        -> lo abre sllidar_ros2
 #
 # Por qué hacen falta: Linux numera los USB-serie en el orden en que aparecen (ttyUSB0, ttyUSB1),
-# y ese orden cambia al reconectar o reiniciar. Además el ESP32 y el adaptador del RPLIDAR usan el
-# MISMO chip (CP2102, idVendor 10c4 / idProduct ea60), así que la regla típica del RPLIDAR
-# ("10c4:ea60 -> /dev/rplidar") también agarraría al ESP32. Hay que distinguirlos por el número
-# de serie que cada adaptador trae grabado.
+# y ese orden cambia al reconectar o reiniciar. Cada regla reconoce al dispositivo por los datos
+# de fábrica de su chip USB-serie, sin importar en qué puerto o en qué orden se conecte.
+#
+# Chips de Martha (leídos en su laptop con ./robot.sh puertos, 2026-12-03):
+#   ESP32     CH340  (idVendor 1a86 / idProduct 7523). El CH340 NO trae número de serie, así que
+#             se reconoce solo por el chip: es el único CH340 del robot. Si algún día se conecta
+#             otro adaptador CH340, toca pasar al "plan B" de abajo.
+#   RPLIDAR   CP2102 (idVendor 10c4 / idProduct ea60) con número de serie propio. Se usa el serie
+#             para que otro CP2102 (por ejemplo un ESP32 de repuesto) no se confunda con el LiDAR.
+# Si cambias el ESP32 o el adaptador del LiDAR, corre ./robot.sh puertos y actualiza estos datos.
 #
 # Se instalan en el HOST (el laptop de Martha), no en el contenedor:
-#   1. Conectar SOLO el ESP32 y leer su número de serie:
-#        udevadm info -a -n /dev/ttyUSB0 | grep -m1 'ATTRS{serial}'
-#      Repetir con SOLO el RPLIDAR conectado.
-#   2. Poner esos números abajo, en lugar de PONER_SERIAL_ESP32 y PONER_SERIAL_LIDAR.
-#   3. sudo cp docker/udev/99-martha.rules /etc/udev/rules.d/
-#      sudo udevadm control --reload-rules && sudo udevadm trigger
-#   4. Comprobar:  ls -l /dev/martha_*
+#   sudo cp docker/udev/99-martha.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   ls -l /dev/martha_*
 #
 # Cada línea: condiciones con "==" (todas deben cumplirse) y acciones con "=" o "+=".
 #   SUBSYSTEM=="tty"            solo puertos serie
@@ -27,13 +29,13 @@
 #                               le manda comandos AT al conectarlo y puede reiniciar el ESP32 o
 #                               ensuciar los primeros mensajes.
 
-SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="PONER_SERIAL_ESP32", SYMLINK+="martha_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
-SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="PONER_SERIAL_LIDAR", SYMLINK+="martha_lidar", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="martha_esp32", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", ATTRS{serial}=="9d653b21a3e51e42bf6b7027b0d61dd1", SYMLINK+="martha_lidar", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
 
-# Plan B: si los dos adaptadores traen el MISMO número de serie (pasa con CP2102 baratos, que
-# vienen todos con "0001"), no hay cómo distinguirlos por el chip y toca hacerlo por el PUERTO USB
-# físico del laptop: cada cable siempre en el mismo puerto. Para eso borrar las dos líneas de
-# arriba, quitar el "#" de estas dos y poner el camino del puerto de cada uno, que se lee con
+# Plan B: si dos adaptadores no se pueden distinguir por chip ni por número de serie, toca
+# hacerlo por el PUERTO USB físico del laptop: cada cable siempre en el mismo puerto. Para eso
+# borrar la línea del que se confunde, quitar el "#" de la suya aquí abajo y poner el camino del
+# puerto, que se lee con
 #   udevadm info -a -n /dev/ttyUSB0 | grep -m1 'KERNELS=="[0-9]'      (algo como "1-2:1.0")
 # (Estas líneas no usan idVendor: udev exige que todos los ATTRS/KERNELS de una regla salgan del
 #  mismo "padre" del dispositivo, y idVendor vive en un padre distinto al de "1-2:1.0".)

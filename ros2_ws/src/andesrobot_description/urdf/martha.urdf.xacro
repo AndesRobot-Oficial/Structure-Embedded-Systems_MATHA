@@ -7,9 +7,10 @@
        - el frame del lidar se llama "laser", igual que en Milo.
        - se agrega imu_link (la IMU real es de Estructura; en Gazebo la simula martha.sim.xacro).
      Las medidas son las de martha_nav. Con tower=true (el valor por defecto) es la Martha tal como
-     está construida, medida el 2026-10-21 con cinta, fotos y el propio lidar. Dos tablas de 5 mm
-     separadas 10 cm, el lidar sobre la de arriba a 0.19 m delante de base_link y la torre de
-     aluminio. Con tower=false queda el modelo original de martha_nav (el robot ROBOTS['martha'] de
+     está construida, medida el 2026-10-21 con cinta, fotos y el propio lidar (y de nuevo el
+     2026-11-24 y el 2026-12-05). Dos tablas de 5 mm separadas 10 cm, el lidar sobre la de arriba
+     a 0.195 m delante de base_link, la torre de aluminio y el elevador de la garra justo detrás
+     del lidar. Con tower=false queda el modelo original de martha_nav (el robot ROBOTS['martha'] de
      la tesis), sin tablas ni torre y con el lidar a 0.2325 m.
 
      Revisar el resultado
@@ -33,9 +34,10 @@
            mecanum  las 4 ruedas con sus 12 rodillos y ros2_control (mecanum_drive_controller).
                     Más realista y más lento. Le falta el puente /cmd_vel -> controlador ->
                     /base/odom, que es trabajo de Estructura.
-         tower      true = la Martha real, con sus dos tablas y la torre de perfiles de aluminio.
-                    Los 4 postes cruzan el plano del lidar, así que el lidar los ve (igual que en el
-                    robot). false = el modelo original de martha_nav, sin torre.
+         tower      true = la Martha real, con sus dos tablas, la torre de perfiles de aluminio y
+                    el brazo RX200 en la placa del elevador. El elevador de la garra cruza el plano
+                    del lidar, así que el lidar lo ve (igual que en el robot). false = el modelo
+                    original de martha_nav, sin torre ni brazo.
          sim        agrega los plugins de Gazebo (martha.sim.xacro). false para RViz o el robot real.
          lidar_samples  rayos por vuelta del lidar simulado (360 = 1 por grado, lo que usa el PPO).
     -->
@@ -45,9 +47,13 @@
     <xacro:arg name="lidar_samples" default="360" />
     <xacro:arg name="controllers_file" default="$(find andesrobot_description)/config/martha_controllers.yaml" />
 
+    <!-- El brazo RX200 (macro rx200_arm), solo se usa con tower=true. -->
+    <xacro:include filename="rx200.xacro" />
+
     <material name="black"><color rgba="0 0 0 1" /></material>
     <material name="grey"><color rgba="0.7 0.7 0.7 1" /></material>
     <material name="red"><color rgba="1 0 0 1" /></material>
+    <material name="wood"><color rgba="0.85 0.65 0.40 1" /></material>
 
     <!-- ======================= Medidas (metros) ======================= -->
     <!-- Chasis, tres placas. Una angosta adelante, una ancha al centro y una angosta atrás. -->
@@ -72,11 +78,16 @@
     <xacro:property name="wheel_pos_z" value="0.08" />
     <!-- built = la Martha real (tower=true). Casi todas las medidas de abajo dependen de esto. -->
     <xacro:property name="built" value="${'$(arg tower)' == 'true'}" />
-    <!-- Lidar. Distancia delante de base_link, el lidar_offset_x de martha_nav (0.19 m en la Martha
+    <!-- Lidar. Distancia delante de base_link, el lidar_offset_x de martha_nav (0.195 m en la Martha
          real, ROBOTS['martha_tower']; 0.2325 m en el modelo original, ROBOTS['martha']). -->
     <xacro:property name="lidar_length" value="0.04" />
     <xacro:property name="lidar_radius" value="0.0475" />
-    <xacro:property name="lidar_x" value="${0.19 if built else 0.2325}" />
+    <xacro:property name="lidar_x" value="${0.195 if built else 0.2325}" />
+    <!-- En la Martha real el LiDAR va montado girado 180 grados (su 0 mira hacia atrás). El
+         frame laser gira con él, así RViz, el filtro de la torre, AMCL y slam_toolbox ponen
+         cada rayo donde va solos, con la TF. El scan NO se voltea también en el driver, o
+         quedaría girado dos veces. -->
+    <xacro:property name="lidar_yaw" value="${pi if built else 0}" />
     <!-- Caja de colisión del cuerpo, levantada del suelo para que apoyar las ruedas no cuente
          como choque. Mide 0.58 x 0.41 m, 2 cm más larga que la huella de 0.56 m para tapar las
          ruedas, así una pared siempre toca primero la caja y no una rueda. -->
@@ -97,26 +108,50 @@
     <xacro:property name="lower_board_top" value="0.095" />
     <xacro:property name="upper_board_top" value="0.200" />
     <xacro:property name="scan_z" value="${upper_board_top + 0.031}" />
-    <!-- Torre. 4 postes de 20 x 40 mm con el lado largo en x, que suben 0.91 m desde la tabla de
-         arriba. El par delantero está centrado en x = post_x_front y el trasero en x = post_x_rear,
-         los dos en y = +-post_y (desde el lidar, a 0.226 m y 0.391 m; la cinta midió 22-23 y
-         39-40 cm). Entre los dos postes delanteros, y entre los dos traseros, hay un travesaño
-         bajo a 6.5 cm de la tabla (encima del plano del scan) y otro alto (su cara de abajo a
-         0.435 m de la tabla adelante y a 0.585 m atrás). Los postes tienen que coincidir con
-         ROBOTS['martha_tower'] de martha_nav. La sección de los travesaños (20 x 80 mm, sacada de
-         fotos) y la masa (0.5 kg por metro) son estimadas. -->
+    <!-- Torre, rehecha el 2026-12-05 y medida con cinta (y 1532 scans del lidar). Justo detrás del
+         lidar va el elevador de la garra, con su cara a 14.3 cm del lidar. Es una columna
+         central de aluminio de 6 x 6 cm, de 19 a 25 cm de ancho de la tabla contando desde su
+         borde izquierdo (1.75 cm a la derecha del centro), que sube 1.04 m desde la tabla de
+         arriba, entre dos motores paso a paso (4.25 x 4.25 x 6.4 cm, cada uno con un soporte de
+         1.1 cm contra la columna), parados sobre una base de perfiles acostados de 2 cm de alto,
+         22.5 cm de largo y 22 cm de ancho. De cada motor sube un tornillo sin fin hasta arriba de
+         la columna, y el carro que mueven lleva la placa de madera del brazo (23 x 38 x 2 cm)
+         delante de la columna. Atrás, justo detrás de la columna, va una caja de tablas negras de
+         3 mm, de 27 cm de largo, 25.5 cm de ancho y 45 cm de alto (con la tapa), cuyos lados y
+         fondo empiezan 6 cm sobre la tabla, sostenida por dos perfiles de 100 x 20 mm parados
+         contra sus lados y su fondo. La columna, los motores y los perfiles de la caja cruzan el
+         plano del scan; son los posts de ROBOTS['martha_tower'] en martha_nav. Con el carro en su
+         tope, el borde de abajo de la placa queda 11.5 cm sobre la tabla, y la base empieza 7 cm
+         detrás del lidar. Son estimados la caja centrada a lo ancho y la masa (0.5 kg por
+         metro). -->
     <xacro:property name="profile" value="0.020" />
     <xacro:property name="profile_kg_per_m" value="0.5" />
-    <xacro:property name="post_sx" value="0.040" />
-    <xacro:property name="post_sy" value="0.020" />
-    <xacro:property name="post_x_front" value="-0.033" />
-    <xacro:property name="post_x_rear" value="-0.208" />
-    <xacro:property name="post_y" value="0.11" />
-    <xacro:property name="post_height" value="0.91" />
-    <xacro:property name="crossbar_sz" value="0.080" />
-    <xacro:property name="crossbar_low" value="0.065" />
-    <xacro:property name="crossbar_high_front" value="0.435" />
-    <xacro:property name="crossbar_high_rear" value="0.585" />
+    <xacro:property name="tower_height" value="1.04" />
+    <xacro:property name="lift_y" value="-0.0175" />
+    <xacro:property name="column_sx" value="0.060" />
+    <xacro:property name="column_sy" value="0.060" />
+    <xacro:property name="motor_sx" value="0.0425" />
+    <xacro:property name="motor_sy" value="0.0535" />
+    <xacro:property name="motor_sz" value="0.064" />
+    <xacro:property name="screw_r" value="0.004" />
+    <xacro:property name="base_profile_sx" value="0.225" />
+    <xacro:property name="base_profile_sy" value="0.220" />
+    <xacro:property name="lift_base_front_x" value="${lidar_x - 0.07}" />
+    <xacro:property name="plate_sx" value="0.020" />
+    <xacro:property name="plate_sy" value="0.230" />
+    <xacro:property name="plate_sz" value="0.380" />
+    <xacro:property name="plate_bottom" value="0.115" />
+    <xacro:property name="box_front_x" value="${lidar_x - 0.143 - 0.060}" />
+    <xacro:property name="box_rear_x" value="${box_front_x - 0.27}" />
+    <xacro:property name="box_half_y" value="0.1275" />
+    <xacro:property name="box_top" value="0.45" />
+    <xacro:property name="panel_t" value="0.003" />
+    <xacro:property name="panel_bottom" value="0.06" />
+    <xacro:property name="rear_profile_sx" value="0.100" />
+    <!-- Pose de observación del RX200 [rad] (waist, shoulder, elbow, wrist_angle, wrist_rotate),
+         la OBSERVACION de arm_controller_node.py en Arm-and-gripper_MARTHA/rx200. La misma va en
+         launch/display.launch.py. -->
+    <xacro:property name="rx200_observacion" value="${[-0.124, -1.880, -1.175, 1.930, -0.109]}" />
 
     <!-- ======================= Cuerpo ======================= -->
     <!-- base_footprint = el punto del suelo bajo el centro del robot. Es el frame que usan Nav2,
@@ -201,7 +236,8 @@
     <joint name="laser_joint" type="fixed">
         <parent link="base_link" />
         <child link="laser" />
-        <origin xyz="${lidar_x} 0 ${scan_z if built else contact_shell_center_z + contact_shell_height/2 + lidar_length/2 + lidar_shell_clearance}"/>
+        <origin xyz="${lidar_x} 0 ${scan_z if built else contact_shell_center_z + contact_shell_height/2 + lidar_length/2 + lidar_shell_clearance}"
+                rpy="0 0 ${lidar_yaw}"/>
     </joint>
 
     <!-- IMU. Posición provisoria (centro del chasis); Estructura la corrige cuando la monte. -->
@@ -219,13 +255,14 @@
     </joint>
 
     <!-- ======================= Torre ======================= -->
-    <!-- Un perfil recto de aluminio, fijo a base_link y centrado en (x, y, z). -->
-    <xacro:macro name="profile_bar" params="name x y z sx sy sz">
+    <!-- Un perfil recto de aluminio (o una tabla, material wood), fijo a base_link y centrado en
+         (x, y, z). -->
+    <xacro:macro name="profile_bar" params="name x y z sx sy sz material:=grey gz_material:=Grey">
         <xacro:property name="mass" value="${profile_kg_per_m * (sx + sy + sz - 2 * profile)}" />
         <link name="${name}">
             <visual>
                 <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
-                <material name="grey"/>
+                <material name="${material}"/>
             </visual>
             <collision>
                 <geometry><box size="${sx} ${sy} ${sz}"/></geometry>
@@ -242,24 +279,71 @@
             <origin xyz="${x} ${y} ${z}"/>
         </joint>
         <gazebo reference="${name}">
-            <material>Gazebo/Grey</material>
+            <material>Gazebo/${gz_material}</material>
         </gazebo>
     </xacro:macro>
 
     <xacro:if value="${built}">
-        <xacro:property name="post_z" value="${upper_board_top + post_height/2}" />
-        <xacro:property name="inner_y" value="${2*post_y - post_sy}" />
-        <!-- Los 4 postes. Cruzan el plano del lidar, así que el lidar los ve. -->
-        <xacro:profile_bar name="tower_post_front_left" x="${post_x_front}" y="${post_y}" z="${post_z}" sx="${post_sx}" sy="${post_sy}" sz="${post_height}" />
-        <xacro:profile_bar name="tower_post_front_right" x="${post_x_front}" y="${-post_y}" z="${post_z}" sx="${post_sx}" sy="${post_sy}" sz="${post_height}" />
-        <xacro:profile_bar name="tower_post_rear_left" x="${post_x_rear}" y="${post_y}" z="${post_z}" sx="${post_sx}" sy="${post_sy}" sz="${post_height}" />
-        <xacro:profile_bar name="tower_post_rear_right" x="${post_x_rear}" y="${-post_y}" z="${post_z}" sx="${post_sx}" sy="${post_sy}" sz="${post_height}" />
-        <!-- Travesaños entre los postes delanteros y entre los traseros, ubicados por su cara de
-             abajo (uno bajo y uno alto en cada par). -->
-        <xacro:profile_bar name="tower_crossbar_front_low" x="${post_x_front}" y="0" z="${upper_board_top + crossbar_low + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
-        <xacro:profile_bar name="tower_crossbar_front_high" x="${post_x_front}" y="0" z="${upper_board_top + crossbar_high_front + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
-        <xacro:profile_bar name="tower_crossbar_rear_low" x="${post_x_rear}" y="0" z="${upper_board_top + crossbar_low + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
-        <xacro:profile_bar name="tower_crossbar_rear_high" x="${post_x_rear}" y="0" z="${upper_board_top + crossbar_high_rear + crossbar_sz/2}" sx="${profile}" sy="${inner_y}" sz="${crossbar_sz}" />
+        <xacro:property name="lift_face_x" value="${lidar_x - 0.143}" />
+        <xacro:property name="motor_x" value="${lift_face_x - motor_sx/2}" />
+        <xacro:property name="motor_y" value="${(column_sy + motor_sy)/2}" />
+        <xacro:property name="motor_bottom" value="${upper_board_top + profile}" />
+        <!-- El elevador de la garra. La columna y los motores cruzan el plano del lidar, así que
+             el lidar los ve, y tapan todo lo que hay detrás. -->
+        <xacro:profile_bar name="tower_lift_column" x="${lift_face_x - column_sx/2}" y="${lift_y}" z="${upper_board_top + tower_height/2}" sx="${column_sx}" sy="${column_sy}" sz="${tower_height}" />
+        <xacro:profile_bar name="tower_lift_motor_left" x="${motor_x}" y="${lift_y + motor_y}" z="${motor_bottom + motor_sz/2}" sx="${motor_sx}" sy="${motor_sy}" sz="${motor_sz}" material="black" gz_material="Black" />
+        <xacro:profile_bar name="tower_lift_motor_right" x="${motor_x}" y="${lift_y - motor_y}" z="${motor_bottom + motor_sz/2}" sx="${motor_sx}" sy="${motor_sy}" sz="${motor_sz}" material="black" gz_material="Black" />
+        <!-- La base de perfiles acostados bajo los motores, debajo del plano del scan. -->
+        <xacro:profile_bar name="tower_lift_base" x="${lift_base_front_x - base_profile_sx/2}" y="${lift_y}" z="${upper_board_top + profile/2}" sx="${base_profile_sx}" sy="${base_profile_sy}" sz="${profile}" />
+        <!-- La placa de madera del brazo delante de la columna, con el carro abajo del todo. -->
+        <xacro:profile_bar name="tower_lift_plate" x="${lift_face_x + plate_sx/2}" y="${lift_y}" z="${upper_board_top + plate_bottom + plate_sz/2}" sx="${plate_sx}" sy="${plate_sy}" sz="${plate_sz}" material="wood" gz_material="Wood" />
+        <!-- El brazo RX200, con la cara de abajo de su base atornillada a la cara de la placa. La
+             base (24.9 x 15.3 cm) va parada, centrada en la placa, con la cintura abajo y su
+             cola (donde van los cables) arriba. Así el eje z del brazo mira hacia adelante (+x de
+             Martha) y su eje x hacia abajo (-z), de ahí rpy = (0, 90, 0) grados. rx200/base_link
+             está bajo la cintura, 4.775 cm por delante del centro de la base (la base va de -17.2
+             a +7.65 cm en su eje x), por eso baja eso bajo el centro de la placa. En Gazebo
+             (sim=true) nadie controla el brazo y queda fijo en la pose de observación. -->
+        <xacro:rx200_arm parent="base_link" arm_fixed="${'$(arg sim)' == 'true'}" pose="${rx200_observacion}" rpy="0 ${pi/2} 0" xyz="${lift_face_x + plate_sx} ${lift_y} ${upper_board_top + plate_bottom + plate_sz/2 - 0.04775}" />
+        <!-- Los dos tornillos sin fin, de los motores hasta arriba de la columna (solo se dibujan). -->
+        <link name="lift_screws">
+            <xacro:property name="screw_len" value="${tower_height - profile - motor_sz}" />
+            <xacro:property name="screw_z" value="${motor_bottom + motor_sz + screw_len/2}" />
+            <visual>
+                <origin xyz="${motor_x} ${lift_y + motor_y} ${screw_z}"/>
+                <geometry><cylinder length="${screw_len}" radius="${screw_r}"/></geometry>
+                <material name="grey"/>
+            </visual>
+            <visual>
+                <origin xyz="${motor_x} ${lift_y - motor_y} ${screw_z}"/>
+                <geometry><cylinder length="${screw_len}" radius="${screw_r}"/></geometry>
+                <material name="grey"/>
+            </visual>
+            <inertial>
+                <mass value="0.1"/>
+                <inertia ixx="1e-4" ixy="0.0" ixz="0.0" iyy="1e-4" iyz="0.0" izz="1e-4"/>
+            </inertial>
+        </link>
+        <joint name="base_lift_screws_joint" type="fixed">
+            <parent link="base_link" />
+            <child link="lift_screws" />
+        </joint>
+        <!-- Atrás, la caja. Sus dos perfiles de 100 x 20 mm, a lo largo de las tablas de los
+             lados, cruzan el plano del scan tapados por el elevador; las tablas empiezan encima
+             del plano del scan. -->
+        <xacro:property name="rear_profile_x" value="${box_rear_x + panel_t + rear_profile_sx/2}" />
+        <xacro:property name="rear_profile_y" value="${box_half_y - panel_t - profile/2}" />
+        <xacro:property name="rear_profile_h" value="${box_top - panel_t}" />
+        <xacro:property name="box_x" value="${(box_front_x + box_rear_x)/2}" />
+        <xacro:property name="box_len" value="${box_front_x - box_rear_x}" />
+        <xacro:property name="panel_h" value="${box_top - panel_t - panel_bottom}" />
+        <xacro:property name="panel_z" value="${upper_board_top + panel_bottom + panel_h/2}" />
+        <xacro:profile_bar name="tower_rear_left" x="${rear_profile_x}" y="${rear_profile_y}" z="${upper_board_top + rear_profile_h/2}" sx="${rear_profile_sx}" sy="${profile}" sz="${rear_profile_h}" />
+        <xacro:profile_bar name="tower_rear_right" x="${rear_profile_x}" y="${-rear_profile_y}" z="${upper_board_top + rear_profile_h/2}" sx="${rear_profile_sx}" sy="${profile}" sz="${rear_profile_h}" />
+        <xacro:profile_bar name="tower_panel_left" x="${box_x}" y="${box_half_y - panel_t/2}" z="${panel_z}" sx="${box_len}" sy="${panel_t}" sz="${panel_h}" material="black" gz_material="Black" />
+        <xacro:profile_bar name="tower_panel_right" x="${box_x}" y="${-(box_half_y - panel_t/2)}" z="${panel_z}" sx="${box_len}" sy="${panel_t}" sz="${panel_h}" material="black" gz_material="Black" />
+        <xacro:profile_bar name="tower_panel_rear" x="${box_rear_x + panel_t/2}" y="0" z="${panel_z}" sx="${panel_t}" sy="${2*box_half_y - 2*panel_t}" sz="${panel_h}" material="black" gz_material="Black" />
+        <xacro:profile_bar name="tower_lid" x="${box_x}" y="0" z="${upper_board_top + box_top - panel_t/2}" sx="${box_len}" sy="${2*box_half_y}" sz="${panel_t}" material="black" gz_material="Black" />
     </xacro:if>
 
     <!-- ======================= Ruedas ======================= -->

@@ -30,9 +30,9 @@ ESP32="${ESP32:-/dev/martha_esp32}"
 # Primer "case": opciones que NO necesitan el contenedor.
 case "$1" in
   puertos)
-    # Recorre todos los puertos serie USB conectados (ttyUSB = adaptadores tipo CP2102, como el
-    # del ESP32 y el del RPLIDAR; ttyACM = placas con USB nativo) y muestra sus datos de fábrica
-    # para las reglas udev.
+    # Recorre todos los puertos serie USB conectados (ttyUSB = adaptadores USB-serie, como el
+    # CH340 del ESP32 y el CP2102 del RPLIDAR; ttyACM = placas con USB nativo) y muestra sus
+    # datos de fábrica para las reglas udev.
     for d in /dev/ttyUSB* /dev/ttyACM*; do
       # Si no hay ninguno, el patrón queda literal ("/dev/ttyUSB*"): "-e" lo descarta.
       [ -e "$d" ] || continue

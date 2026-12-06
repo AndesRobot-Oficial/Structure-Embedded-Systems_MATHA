@@ -40,7 +40,7 @@ def test_frames_del_contrato(drive, sim, tower):
     # base_footprint es la raíz (nadie la tiene como hija) y laser / imu_link existen.
     assert 'base_footprint' in links and 'base_footprint' not in hijos
     assert {'base_link', 'laser', 'imu_link'} <= links
-    assert any(name.startswith('tower_post') for name in links) == tower
+    assert any(name.startswith('tower_lift') for name in links) == tower
 
 
 def test_topics_del_contrato_en_simulacion():
@@ -53,3 +53,20 @@ def test_topics_del_contrato_en_simulacion():
 
 def test_sin_plugins_fuera_de_simulacion():
     assert '<plugin' not in expand(drive='planar', sim=False)
+
+
+@pytest.mark.parametrize('sim', [True, False])
+def test_brazo_rx200(sim):
+    robot = ET.fromstring(expand(drive='planar', sim=sim, tower=True))
+    tipos = {joint.get('name'): joint.get('type') for joint in robot.findall('joint')}
+    # Las articulaciones del brazo se llaman igual que en el driver real (sus /joint_states).
+    brazo = ('waist', 'shoulder', 'elbow', 'wrist_angle', 'wrist_rotate', 'gripper',
+             'left_finger', 'right_finger')
+    assert set(brazo) <= set(tipos)
+    # En Gazebo nadie controla el brazo: todo fijo para que no se caiga por su peso.
+    assert all((tipos[j] == 'fixed') == sim for j in brazo)
+    assert 'rx200/ee_gripper_link' in {link.get('name') for link in robot.findall('link')}
+
+
+def test_sin_brazo_sin_torre():
+    assert 'rx200/' not in expand(drive='planar', sim=False, tower=False)

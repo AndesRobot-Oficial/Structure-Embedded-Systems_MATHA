@@ -18,7 +18,7 @@ Convención REP-103/105: +X adelante, +Y izquierda, +Z arriba. Archivos: `urdf/m
 |---|---|
 | `base_footprint` | raíz del árbol, en el suelo bajo el centro del robot |
 | `base_link` | en el mismo punto que `base_footprint` (unión directa: las ruedas dejan el chasis a pocos mm del suelo) |
-| `laser` | RPLIDAR A2M8, 0.19 m delante de `base_link`; plano del scan a 0.231 m del suelo |
+| `laser` | RPLIDAR A2M8, 0.195 m delante de `base_link`, girado 180° (su 0 mira hacia atrás); plano del scan a 0.231 m del suelo |
 | `imu_link` | IMU; posición provisoria (centro del chasis, z = 0.1375 m). El contrato dice `imu_link_1`, el nombre de Milo: falta decidir uno |
 | `*_wheel` | las 4 ruedas (FL, FR, RL, RR) en x = ±0.21 m, y = ±0.175 m, z = 0.08 m |
 
@@ -32,11 +32,21 @@ Convención REP-103/105: +X adelante, +Y izquierda, +Z arriba. Archivos: `urdf/m
 
 - Dos tablas de 5 mm: la de abajo con la forma del chasis (tope a 0.095 m) y la de arriba de
   0.57 × 0.405 m (tope a 0.20 m). El LiDAR va sobre la de arriba.
-- Torre de perfiles de aluminio: 4 postes de 20 × 40 mm (el lado largo en x) y 0.91 m de alto, en
-  x = −0.033 m (adelante) y −0.208 m (atrás), y = ±0.11 m, con un travesaño bajo y uno alto por
-  par. Los postes cruzan el plano del LiDAR: se ven en el scan (Navegación los borra con su
-  filtro de la torre). Las masas y la sección de los travesaños son estimadas.
-- `tower:=false` es el modelo original de la tesis, sin tablas ni torre y con el LiDAR a 0.2325 m.
+- Torre (rehecha el 2026-12-05, medida con cinta): justo detrás del LiDAR, el elevador de la
+  garra, con su cara a 14.3 cm del LiDAR. Una columna central de aluminio de 6 × 6 cm (sube
+  1.04 m, 1.75 cm a la derecha del centro) entre dos motores paso a paso de 4.25 cm con su
+  soporte de 1.1 cm, 16.7 cm en total, sobre una base de perfiles de 22.5 × 22 × 2 cm; un
+  tornillo sin fin por motor y la placa de madera del brazo (23 × 38 × 2 cm) delante. Es lo
+  único del robot que ve el LiDAR (Navegación lo borra con su filtro de la torre). Atrás, una
+  caja de tablas de 3 mm de 27 × 25.5 × 45 cm cuyos lados empiezan 6 cm sobre la tabla,
+  sostenida por dos perfiles de 100 × 20 mm. Con el carro en su tope, la placa empieza 11.5 cm
+  sobre la tabla; la base empieza 7 cm detrás del LiDAR. Las masas son estimadas.
+- Brazo RX200 (`urdf/rx200.xacro`, el modelo oficial de Interbotix con sus meshes en
+  `meshes/rx200/`, frames `rx200/...` como el driver): la base va atornillada de cara a la
+  placa de madera, parada y centrada en ella, con la cintura abajo y la cola arriba; sale
+  hacia adelante. Con `sim:=true` queda fijo en la pose de observación (nadie lo controla en
+  Gazebo); en RViz y en el robot real sus `/joint_states` los publica otro nodo.
+- `tower:=false` es el modelo original de la tesis, sin tablas, torre ni brazo y con el LiDAR a 0.2325 m.
 
 ## Argumentos del xacro
 

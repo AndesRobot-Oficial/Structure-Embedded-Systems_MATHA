@@ -26,6 +26,8 @@ setup(
         (os.path.join('share', package_name, 'urdf'), glob('urdf/*.*')),
         (os.path.join('share', package_name, 'config'), glob('config/*.*')),
         (os.path.join('share', package_name, 'rviz'), glob('rviz/*.*')),
+        # Los meshes del brazo RX200 (de interbotix_xsarm_descriptions, licencia BSD).
+        (os.path.join('share', package_name, 'meshes', 'rx200'), glob('meshes/rx200/*.stl')),
     ],
     # Dependencias de Python para instalar (solo setuptools).
     install_requires=['setuptools'],

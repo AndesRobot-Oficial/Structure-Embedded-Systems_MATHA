@@ -6,7 +6,7 @@
   <a href="docs/hardware/electrica/README.md"><strong>Eléctrica</strong></a> ·
   <a href="firmware/README.md"><strong>Firmware</strong></a> ·
   <a href="ros2_ws/src/andesrobot_description/docs/ROBOT.md"><strong>Modelo (URDF)</strong></a> ·
-  <a href="docs/hardware/bom/README.md"><strong>Materiales</strong></a> ·
+  <a href="docs/hardware/bom/componentes.csv"><strong>Materiales</strong></a> ·
   <a href="docs/evidencias/README.md"><strong>Ver el robot</strong></a>
 </p>
 
@@ -44,16 +44,16 @@ las luces y `robot_state_publisher`. La navegación está en el repo
 | Tracción y control | Sensores y alimentación |
 |---|---|
 | **4 ruedas mecanum** · diámetro de 150 mm | **RPLIDAR A2M8** · medición del entorno (lo configura Navegación) |
-| **4 Pololu 4753** · motor nominal de 12 V, reducción 50:1 | **MPU6050** · velocidad angular |
-| **4 Pololu 5285** · drivers MPQ6612A | **Batería documentada como 15 V** · capacidad por confirmar |
-| **ESP32 DevKit/WROOM** · control de la base | **PC a bordo** · USB para ESP32 y LiDAR, ROS 2 Humble |
+| **4 motores Pololu 37D** · 12 V, reducción 50:1, encoder de 64 CPR | **MPU6050** · velocidad angular |
+| **4 drivers Pololu MPQ6612A** · uno por motor | **Batería de 14,4 V** · capacidad por confirmar |
+| **ESP32 DOIT DevKit V1** · control de la base | **PC a bordo** · USB para ESP32 y LiDAR, ROS 2 Humble |
 
 ## Del comando al movimiento
 
 ```mermaid
 flowchart LR
     PC["PC · ROS 2"] -->|"Comando serial"| ESP["ESP32 · Control PI"]
-    ESP -->|"PWM"| DRV["4 drivers · Pololu 5285"]
+    ESP -->|"PWM"| DRV["4 drivers · Pololu MPQ6612A"]
     DRV --> MOT["4 motores · Ruedas mecanum"]
     MOT -->|"Encoders"| ESP
     IMU["MPU6050"] --> ESP
@@ -266,7 +266,7 @@ Si `/cmd_vel` deja de llegar 0,5 s, la base se detiene (el firmware ya lo hace).
 |---|---|
 | Firmware que funciona en el robot (c8faa84) y sketches de prueba | Soldar el divisor de batería y el comparador de sobrecorriente |
 | Siete diagramas eléctricos, inventario, pines y conexiones | CAD mecánico nativo |
-| [Proyecto KiCad de la PCB](docs/hardware/pcb/README.md), Gerbers y BOM de la placa | Comprobar que los Gerbers (31/07/2026) correspondan al PCB editable |
+| [Proyecto KiCad de la PCB](docs/hardware/pcb/README.md), Gerbers y BOM de la placa | |
 | URDF de Martha tal como está construida | Consumos medidos y datos completos de batería |
 | Fotografías e inventario de pruebas físicas | Paquete `andesrobot_bringup`: la base en ROS con los nombres del contrato |
 
@@ -283,8 +283,7 @@ Marca cada casilla en el commit que lo resuelva (lista que armó Juli al subir e
 
 - [ ] Confirmar con el equipo los requisitos de RoboCup@Home 2027 que afectan la base.
 - [ ] PCB: completar las resistencias sin valor y pasar ERC/DRC en KiCad.
-- [ ] Generar los Gerbers desde la revisión aprobada (no reutilizar el ZIP sin comprobarlo).
-- [ ] Aclarar la etiqueta `+12V` de KiCad frente a la batería de 15 V de los diagramas.
+- [ ] Aclarar la etiqueta `+12V` de KiCad frente a la batería de 14,4 V.
 - [ ] Verificar GPIO23, la adaptación de niveles de los encoders y el rango de medición de
       batería.
 - [ ] Registrar qué circuitos están montados y qué protecciones se han comprobado.

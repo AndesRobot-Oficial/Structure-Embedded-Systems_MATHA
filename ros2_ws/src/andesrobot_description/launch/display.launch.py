@@ -29,9 +29,12 @@ def generate_launch_description():
         DeclareLaunchArgument('drive', default_value='planar', choices=['planar', 'mecanum']),
         DeclareLaunchArgument('tower', default_value='true'),
         rsp,
-        # Con drive:=mecanum las ruedas son articulaciones: joint_state_publisher las publica
-        # todas en 0 para que RViz las pueda dibujar. Con planar no hace nada (no hay ninguna).
-        Node(package='joint_state_publisher', executable='joint_state_publisher'),
+        # joint_state_publisher publica las articulaciones móviles para que RViz las pueda dibujar:
+        # las ruedas (con drive:=mecanum) en 0 y el brazo RX200 en su pose de observación
+        # ("zeros" = posición inicial de cada una; la misma que rx200_observacion del URDF).
+        Node(package='joint_state_publisher', executable='joint_state_publisher',
+             parameters=[{'zeros': {'waist': -0.124, 'shoulder': -1.880, 'elbow': -1.175,
+                                    'wrist_angle': 1.930, 'wrist_rotate': -0.109}}]),
         # RViz con la configuración guardada en rviz/display.rviz ("-d" = cargar ese archivo).
         Node(package='rviz2', executable='rviz2', output='screen',
              arguments=['-d', PathJoinSubstitution([pkg, 'rviz', 'display.rviz'])]),
