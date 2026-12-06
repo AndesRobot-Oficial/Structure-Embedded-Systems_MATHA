@@ -1,55 +1,52 @@
-origen,destino,senal,calibre_awg,longitud_cm,fuente,nota
-Encoder 1 A,ESP32 GPIO12,Encoder A,,,diagramas y firmware local,Adaptación de nivel por verificar
-Encoder 1 B,ESP32 GPIO13,Encoder B,,,diagramas y firmware local,Adaptación de nivel por verificar
-ESP32 GPIO27,Driver 1 IN1,PWM IN1,,,diagramas y firmware local,
-ESP32 GPIO14,Driver 1 IN2,PWM IN2,,,diagramas y firmware local,
-ESP32 GPIO17,Driver 1 nSLEEP,Habilitación,,,diagramas y firmware local,Señal compartida
-Batería +,Driver 1 VIN,Potencia,,,diagramas y firmware local,Bus documentado como 15 V
-GND común,Driver 1 GND,Retorno,,,diagramas y firmware local,
-Driver 1 OUT1,Motor 1 terminal rojo,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 1 OUT2,Motor 1 terminal negro,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 1 VCC 5 V,Encoder 1 VCC azul,Alimentación encoder,,,diagramas y firmware local,Según diagrama
-Driver 1 GND,Encoder 1 GND verde,Retorno encoder,,,diagramas y firmware local,Según diagrama
-Encoder 2 A,ESP32 GPIO36,Encoder A,,,diagramas y firmware local,Adaptación de nivel por verificar
-Encoder 2 B,ESP32 GPIO39,Encoder B,,,diagramas y firmware local,Adaptación de nivel por verificar
-ESP32 GPIO32,Driver 2 IN1,PWM IN1,,,diagramas y firmware local,
-ESP32 GPIO33,Driver 2 IN2,PWM IN2,,,diagramas y firmware local,
-ESP32 GPIO17,Driver 2 nSLEEP,Habilitación,,,diagramas y firmware local,Señal compartida
-Batería +,Driver 2 VIN,Potencia,,,diagramas y firmware local,Bus documentado como 15 V
-GND común,Driver 2 GND,Retorno,,,diagramas y firmware local,
-Driver 2 OUT1,Motor 2 terminal rojo,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 2 OUT2,Motor 2 terminal negro,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 2 VCC 5 V,Encoder 2 VCC azul,Alimentación encoder,,,diagramas y firmware local,Según diagrama
-Driver 2 GND,Encoder 2 GND verde,Retorno encoder,,,diagramas y firmware local,Según diagrama
-Encoder 3 A,ESP32 GPIO4,Encoder A,,,diagramas y firmware local,Adaptación de nivel por verificar
-Encoder 3 B,ESP32 GPIO16,Encoder B,,,diagramas y firmware local,Adaptación de nivel por verificar
-ESP32 GPIO15,Driver 3 IN1,PWM IN1,,,diagramas y firmware local,
-ESP32 GPIO2,Driver 3 IN2,PWM IN2,,,diagramas y firmware local,
-ESP32 GPIO17,Driver 3 nSLEEP,Habilitación,,,diagramas y firmware local,Señal compartida
-Batería +,Driver 3 VIN,Potencia,,,diagramas y firmware local,Bus documentado como 15 V
-GND común,Driver 3 GND,Retorno,,,diagramas y firmware local,
-Driver 3 OUT1,Motor 3 terminal rojo,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 3 OUT2,Motor 3 terminal negro,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 3 VCC 5 V,Encoder 3 VCC azul,Alimentación encoder,,,diagramas y firmware local,Según diagrama
-Driver 3 GND,Encoder 3 GND verde,Retorno encoder,,,diagramas y firmware local,Según diagrama
-Encoder 4 A,ESP32 GPIO21,Encoder A,,,diagramas y firmware local,Adaptación de nivel por verificar
-Encoder 4 B,ESP32 GPIO22,Encoder B,,,diagramas y firmware local,Adaptación de nivel por verificar
-ESP32 GPIO18,Driver 4 IN1,PWM IN1,,,diagramas y firmware local,
-ESP32 GPIO19,Driver 4 IN2,PWM IN2,,,diagramas y firmware local,
-ESP32 GPIO17,Driver 4 nSLEEP,Habilitación,,,diagramas y firmware local,Señal compartida
-Batería +,Driver 4 VIN,Potencia,,,diagramas y firmware local,Bus documentado como 15 V
-GND común,Driver 4 GND,Retorno,,,diagramas y firmware local,
-Driver 4 OUT1,Motor 4 terminal rojo,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 4 OUT2,Motor 4 terminal negro,Salida motor,,,diagramas y firmware local,Sentido físico por verificar
-Driver 4 VCC 5 V,Encoder 4 VCC azul,Alimentación encoder,,,diagramas y firmware local,Según diagrama
-Driver 4 GND,Encoder 4 GND verde,Retorno encoder,,,diagramas y firmware local,Según diagrama
-ESP32 GPIO25,MPU6050 SDA,I2C SDA,,,diagramas y documentación,
-ESP32 GPIO26,MPU6050 SCL,I2C SCL,,,diagramas y documentación,
-ESP32 alimentación,MPU6050 VCC,Alimentación,,,diagramas y documentación,J6 pin 1 conectado a +3.3V en PCB; confirmar módulo
-ESP32 GND,MPU6050 GND,Retorno,,,diagramas y documentación,
-Comparador LM339,ESP32 GPIO23,Sobrecorriente,,,diagramas y documentación,Incluido en el diseño PCB; montaje por verificar
-Divisor batería,ESP32 GPIO34,ADC batería,,,diagramas y documentación,Incluido en el diseño PCB; montaje por verificar
-PC USB,ESP32 USB,Alimentación y serial,,,diagramas y documentación,
-PC USB,RPLIDAR USB,Alimentación y datos,,,diagramas y documentación,
-PC USB,RealSense 1 USB,Alimentación y datos,,,diagramas y documentación,Variante del diagrama; montaje por confirmar
-PC USB,RealSense 2 USB,Alimentación y datos,,,diagramas y documentación,Variante del diagrama; montaje por confirmar
+subsistema,origen,destino,senal,calibre_awg,longitud_cm,nota
+Potencia,Batería +,Driver FL VIN,Potencia,,,
+Potencia,Batería +,Driver FR VIN,Potencia,,,
+Potencia,Batería +,Driver RL VIN,Potencia,,,
+Potencia,Batería +,Driver RR VIN,Potencia,,,
+Potencia,GND común,Driver FL GND,Retorno,,,
+Potencia,GND común,Driver FR GND,Retorno,,,
+Potencia,GND común,Driver RL GND,Retorno,,,
+Potencia,GND común,Driver RR GND,Retorno,,,
+Control de motores,ESP32 GPIO17,nSLEEP de los 4 drivers,Habilitación,,,Una sola señal compartida
+Control de motores,ESP32 GPIO27,Driver FL IN1,PWM IN1,,,
+Control de motores,ESP32 GPIO14,Driver FL IN2,PWM IN2,,,
+Control de motores,ESP32 GPIO32,Driver FR IN1,PWM IN1,,,
+Control de motores,ESP32 GPIO33,Driver FR IN2,PWM IN2,,,
+Control de motores,ESP32 GPIO15,Driver RL IN1,PWM IN1,,,
+Control de motores,ESP32 GPIO2,Driver RL IN2,PWM IN2,,,
+Control de motores,ESP32 GPIO18,Driver RR IN1,PWM IN1,,,
+Control de motores,ESP32 GPIO19,Driver RR IN2,PWM IN2,,,
+Motores,Driver FL OUT1,Motor FL terminal rojo,Salida motor,,,
+Motores,Driver FL OUT2,Motor FL terminal negro,Salida motor,,,
+Motores,Driver FR OUT1,Motor FR terminal rojo,Salida motor,,,
+Motores,Driver FR OUT2,Motor FR terminal negro,Salida motor,,,
+Motores,Driver RL OUT1,Motor RL terminal rojo,Salida motor,,,
+Motores,Driver RL OUT2,Motor RL terminal negro,Salida motor,,,
+Motores,Driver RR OUT1,Motor RR terminal rojo,Salida motor,,,
+Motores,Driver RR OUT2,Motor RR terminal negro,Salida motor,,,
+Encoders,Driver FL VCC 5 V,Encoder FL VCC azul,Alimentación encoder,,,
+Encoders,Driver FL GND,Encoder FL GND verde,Retorno encoder,,,
+Encoders,Encoder FL A amarillo,ESP32 GPIO12,Encoder A,,,
+Encoders,Encoder FL B blanco,ESP32 GPIO13,Encoder B,,,
+Encoders,Driver FR VCC 5 V,Encoder FR VCC azul,Alimentación encoder,,,
+Encoders,Driver FR GND,Encoder FR GND verde,Retorno encoder,,,
+Encoders,Encoder FR A amarillo,ESP32 GPIO36,Encoder A,,,
+Encoders,Encoder FR B blanco,ESP32 GPIO39,Encoder B,,,
+Encoders,Driver RL VCC 5 V,Encoder RL VCC azul,Alimentación encoder,,,
+Encoders,Driver RL GND,Encoder RL GND verde,Retorno encoder,,,
+Encoders,Encoder RL A amarillo,ESP32 GPIO4,Encoder A,,,
+Encoders,Encoder RL B blanco,ESP32 GPIO16,Encoder B,,,
+Encoders,Driver RR VCC 5 V,Encoder RR VCC azul,Alimentación encoder,,,
+Encoders,Driver RR GND,Encoder RR GND verde,Retorno encoder,,,
+Encoders,Encoder RR A amarillo,ESP32 GPIO21,Encoder A,,,
+Encoders,Encoder RR B blanco,ESP32 GPIO22,Encoder B,,,
+IMU,ESP32 alimentación,MPU6050 VCC,Alimentación,,,
+IMU,ESP32 GND,MPU6050 GND,Retorno,,,
+IMU,ESP32 GPIO25,MPU6050 SDA,I2C SDA,,,
+IMU,ESP32 GPIO26,MPU6050 SCL,I2C SCL,,,
+Protecciones,Comparador LM339,ESP32 GPIO23,Sobrecorriente,,,Incluido en el diseño PCB; no soldado todavía
+Protecciones,Divisor batería,ESP32 GPIO34,ADC batería,,,Incluido en el diseño PCB; no soldado todavía
+USB del PC,PC USB,ESP32 USB,Alimentación y serial,,,
+USB del PC,PC USB,RPLIDAR USB,Alimentación y datos,,,
+USB del PC,PC USB,RealSense 1 USB,Alimentación y datos,,,Variante del diagrama; montaje por confirmar
+USB del PC,PC USB,RealSense 2 USB,Alimentación y datos,,,Variante del diagrama; montaje por confirmar

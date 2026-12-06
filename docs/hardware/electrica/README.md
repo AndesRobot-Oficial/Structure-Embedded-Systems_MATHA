@@ -8,15 +8,15 @@
 
 | Consultar el diseño | Preparar el montaje |
 |---|---|
-| **[Atlas de diagramas](esquematicos/README.md)**<br>Vista general, cuatro motores y sensores. | **[Pines y conexiones](cableado/README.md)**<br>Asignación GPIO y señales compartidas. |
+| **[Atlas de diagramas](esquematicos/README.md)**<br>Vista general, cuatro motores y sensores. | **[Cableado](cableado/README.md)**<br>Las 51 conexiones por circuito, pines y colores. |
 | **[Tabla de conexiones CSV](cableado/tabla_conexiones.csv)**<br>Origen, destino y observaciones. | **[Revisión eléctrica](revision_plano.md)**<br>Diferencias y datos que falta verificar. |
-| **[Materiales](../bom/README.md)**<br>Componentes y cantidades. | **[Presupuesto de potencia](presupuesto_potencia.csv)**<br>Plantilla con consumos pendientes de medición. |
+| **[Materiales](../bom/componentes.csv)**<br>Componentes y cantidades. | **[Presupuesto de potencia](presupuesto_potencia.csv)**<br>Plantilla con consumos pendientes de medición. |
 
 ## Dominios de alimentación
 
 | Dominio | Alimenta | Dato documentado |
 |---|---|---|
-| Batería | Cuatro drivers de motor | 15 V; rango real y capacidad pendientes |
+| Batería | Cuatro drivers de motor | 14,4 V; capacidad pendiente |
 | Salidas de drivers | Motores y encoders asociados | Motores nominales de 12 V; encoders a 5 V en el diagrama |
 | USB del PC | ESP32 y LiDAR | Alimentación y datos |
 

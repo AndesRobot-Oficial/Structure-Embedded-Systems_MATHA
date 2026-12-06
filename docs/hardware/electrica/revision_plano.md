@@ -2,8 +2,7 @@
 
 Pendientes concretos del diseño y del montaje de MARTHA para RoboCup.
 
-- [ ] Comprobar que PCB, esquemático y Gerbers representan la misma revisión. El ZIP aportado contiene archivos fechados el 31 de julio de 2026.
-- [ ] Resolver la diferencia entre la red `+12V` de KiCad y la batería de 15 V indicada en los diagramas.
+- [ ] Resolver la diferencia entre la red `+12V` de KiCad y la batería de 14,4 V.
 - [ ] Verificar tensión máxima, capacidad, química y protecciones de la batería.
 - [ ] Verificar adaptación entre señales de encoder y GPIO del ESP32; los diagramas no detallan todos los circuitos intermedios.
 - [ ] Revisar R4: el PCB la conecta desde `+5V4` a GPIO23. Comprobar compatibilidad de niveles.

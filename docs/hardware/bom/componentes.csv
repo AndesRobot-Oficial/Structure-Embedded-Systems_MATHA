@@ -1,13 +1,13 @@
 grupo,componente,cantidad,estado,nota
-Control,ESP32 DevKit/WROOM,1,Documentado,Modelo exacto de placa por confirmar
-Tracción,Pololu 4753 12 V 50:1 con encoder,4,Documentado,Una unidad por rueda
-Tracción,Pololu 5285 MPQ6612A,4,Documentado,Un driver por motor
-Tracción,Rueda mecanum diámetro 150 mm,4,Documentado,
-Sensores,RPLIDAR A2M8,1,Documentado,
-Sensores,MPU6050,1,Documentado,Confirmar módulo
-Cómputo,PC a bordo,1,Documentado,Modelo pendiente
-Energía,Batería de plataforma documentada como 15 V,1,Documentado,Capacidad química y rango pendientes
-Mecánica,Plataforma de aluminio,1,Documentado,Despiece y tornillería pendientes
-Electrónica,PCB de control,1,Diseño disponible,Proyecto KiCad y Gerbers incluidos; correspondencia por verificar
-Conexión,Cableado conectores y consumibles,1,Por desglosar,Desglosar
-Sensores adicionales,RealSense,2,Solo diagrama adicional,Confirmar modelos y montaje
+Control,ESP32 DOIT DevKit V1 de 30 pines (módulo ESP32-WROOM-32),1,Implementado,USB-serie CP2102; placa esp32doit-devkit-v1 en arduino-cli y huella ESP32_DevKit_30Pin en la PCB
+Actuadores,Pololu 37D 12 V 50:1 with encoder,4,Implementado,
+Actuadores,Pololu MPQ6612A,4,Implementado,
+Mecánica,Rueda mecanum diámetro 150 mm,4,Implementado,
+Sensores,RPLIDAR A2M8,1,Implementado,
+Sensores,IMU MPU6050,1,Implementado,
+Control,PC a bordo,1,Implementado,Modelo pendiente
+Electrónica,"Batería 14,4 V",1,Implementado,
+Mecánica,Plataforma de aluminio,1,Implementado,Falta terminar la construccion: Ascensor e implemtacion de Gripper
+Electrónica,PCB de control,1,Implementado,Proyecto KiCad y Gerbers incluidos
+Electrónica,Cableado conectores y consumibles,1,Implementado,
+Sensores,Camara RealSense,2,Falta montaje,Confirmar modelos y montaje

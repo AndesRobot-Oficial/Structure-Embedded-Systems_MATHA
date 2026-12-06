@@ -29,7 +29,7 @@ El archivo PCB fue guardado con **KiCad 10.0**. Tiene dos capas de cobre, un con
 | Conector IMU | J6 | Huella de ocho pines: 3,3 V, GND, SCL y SDA conectados; los otros cuatro sin red asignada |
 | Indicadores | D1–D4 | Cuatro LED y resistencias asociadas |
 
-La relación del divisor de batería es 4,9: la entrada ADC recibe aproximadamente la tensión de batería dividida por 4,9. El nombre de la red de potencia en KiCad es `+12V`; los diagramas de la plataforma indican una batería de 15 V. Esta diferencia debe resolverse en la documentación de la revisión a fabricar.
+La relación del divisor de batería es 4,9: la entrada ADC recibe aproximadamente la tensión de batería dividida por 4,9. El nombre de la red de potencia en KiCad es `+12V`; la batería de Martha es de 14,4 V. Esta diferencia debe resolverse en la documentación de la revisión a fabricar.
 
 ## Librerías incluidas
 
@@ -43,7 +43,6 @@ Se conservó la estructura relativa de librerías y `fp-lib-table`. Para abrirlo
 
 ## Revisión antes de fabricar o energizar
 
-- **Gerbers:** el ZIP contiene archivos fechados el 31 de julio de 2026. Se conserva el original; aún no se comprobó que corresponda al PCB editable aportado. Regenerar desde la revisión aprobada antes de encargar fabricación.
 - **GPIO23:** R4 aparece como 100 kΩ entre `+5V4` y la señal hacia GPIO23. Revisar la compatibilidad de nivel con la entrada del ESP32.
 - **Valores por completar:** R2, R3 y R7–R10 conservan el valor genérico `R`; especificarlos en la BOM de fabricación.
 - **Montaje:** verificar adaptación de niveles de encoders, tensión máxima de batería y calibración de la referencia de corriente.

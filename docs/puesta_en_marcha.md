@@ -1,4 +1,4 @@
-# Puesta en marcha de MARTHA
+º# Puesta en marcha de MARTHA
 
 Secuencia de integración de la base móvil para el proyecto RoboCup.
 

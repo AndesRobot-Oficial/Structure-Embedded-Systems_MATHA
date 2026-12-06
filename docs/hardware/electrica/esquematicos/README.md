@@ -26,8 +26,3 @@ La batería alimenta los cuatro drivers. El PC suministra alimentación USB al E
 
 [![Variante de conexión de dos cámaras RealSense y una MPU6050](07_realsense_imu.png)](07_realsense_imu.png)
 
-Esta lámina contempla dos RealSense y la MPU6050. Confirmar modelos y montaje de las cámaras para la configuración de competencia.
-
----
-
-**Originales conservados:** los siete PNG mantienen su contenido y nombre. La secuencia original pasa de 05 a 07. Los dibujos no detallan todos los elementos de protección ni la adaptación de niveles de encoder: consultar [revisión eléctrica](../revision_plano.md) antes de usarlos para el montaje.
